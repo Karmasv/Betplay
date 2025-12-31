@@ -531,12 +531,24 @@
         let transfers = [];
 
         // ============================================
-        // 🔧 FUNCIONES DEL SISTEMA
+        // 🔧 FUNCIONES DEL SISTEMA (CON HISTORIAL)
         // ============================================
 
         function showSection(sectionName) {
             console.log('Cambiando a:', sectionName);
             
+            // 🔧 NUEVO: Actualizar la URL con historial
+            if (sectionName === 'home') {
+                window.history.pushState({section: sectionName}, '', window.location.pathname);
+            } else {
+                window.history.pushState({section: sectionName}, '', '#' + sectionName);
+            }
+            
+            // Cambiar la vista
+            changeSectionView(sectionName);
+        }
+
+        function changeSectionView(sectionName) {
             const sections = document.querySelectorAll('.section-content');
             sections.forEach(section => {
                 section.classList.remove('active');
@@ -556,6 +568,13 @@
             if (sectionName === 'fixture') renderFixtures();
             if (sectionName === 'transferencias') renderTransfers();
         }
+
+        // 🔧 NUEVO: Detectar cuando el usuario usa las flechas del navegador
+        window.addEventListener('popstate', function(event) {
+            const hash = window.location.hash.substring(1);
+            const section = hash || 'home';
+            changeSectionView(section);
+        });
 
         function updateActiveButtons(activeSection) {
             const allButtons = document.querySelectorAll('.nav-btn');
@@ -826,8 +845,14 @@
             renderStandings();
             renderFixtures();
             renderTransfers();
+            
+            // 🔧 NUEVO: Cargar la sección según la URL al iniciar
+            const hash = window.location.hash.substring(1);
+            const initialSection = hash || 'home';
+            if (hash) {
+                changeSectionView(initialSection);
+            }
         });
     </script>
 </body>
-
 </html>
