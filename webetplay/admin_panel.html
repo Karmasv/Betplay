@@ -314,17 +314,29 @@
         }
 
         async function deleteTeam(division, id) {
-            if (!confirm('¿Seguro que deseas eliminar este equipo?')) return;
+            const teams = division === 'd1' ? teamsD1 : teamsD2;
+            const team = teams.find(t => t.id === id);
             
+            if (!confirm(`¿Seguro que deseas eliminar a "${team.name}"?\n\n⚠️ ADVERTENCIA: Esto también eliminará todos los partidos asociados a este equipo.`)) return;
+            
+            // Eliminar equipo
             if (division === 'd1') {
                 teamsD1 = teamsD1.filter(t => t.id !== id);
+                // Eliminar partidos del equipo
+                matchesD1 = matchesD1.filter(m => m.homeTeam !== id && m.awayTeam !== id);
+                await saveMatches('d1');
             } else {
                 teamsD2 = teamsD2.filter(t => t.id !== id);
+                // Eliminar partidos del equipo
+                matchesD2 = matchesD2.filter(m => m.homeTeam !== id && m.awayTeam !== id);
+                await saveMatches('d2');
             }
             
             await saveTeams(division);
             renderTeamsLists();
             updateChampionSelects();
+            
+            alert('✅ Equipo eliminado correctamente');
         }
 
         async function saveTeams(division) {
@@ -346,15 +358,24 @@
             const container = document.getElementById(`teams-list-${division}`);
             const teams = division === 'd1' ? teamsD1 : teamsD2;
             
+            if (teams.length === 0) {
+                container.innerHTML = '<p class="text-center py-4 text-gray-500">No hay equipos agregados</p>';
+                return;
+            }
+            
             container.innerHTML = teams.map(team => `
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition border-2 border-transparent hover:border-gray-200">
                     <div class="flex items-center gap-3">
-                        <img src="${team.shield}" alt="${team.name}" class="w-10 h-10 object-contain">
-                        <span class="font-semibold">${team.name}</span>
+                        <img src="${team.shield}" alt="${team.name}" class="w-12 h-12 object-contain">
+                        <div>
+                            <span class="font-semibold text-gray-800">${team.name}</span>
+                            <p class="text-xs text-gray-500">${team.played} PJ | ${team.points} Pts</p>
+                        </div>
                     </div>
                     <button onclick="deleteTeam('${division}', ${team.id})" 
-                        class="text-red-600 hover:text-red-800 font-bold px-3 py-1 rounded hover:bg-red-50">
-                        🗑️ Eliminar
+                        class="bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded-lg transition flex items-center gap-2 shadow-md hover:shadow-lg">
+                        <span>🗑️</span>
+                        <span>Eliminar</span>
                     </button>
                 </div>
             `).join('');
