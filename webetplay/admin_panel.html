@@ -345,14 +345,62 @@
             const teams = division === 'd1' ? teamsD1 : teamsD2;
             const container = document.getElementById('pending-matches');
 
-            const pending = matches.filter(m => !m.played);
-            
-            if (pending.length === 0) {
-                container.innerHTML = '<p class="text-center py-8 text-gray-500">No hay partidos pendientes. Genera un fixture primero.</p>';
+            if (matches.length === 0) {
+                container.innerHTML = '<p class="text-center py-8 text-gray-500">No hay fixture generado aún.</p>';
                 return;
             }
 
-            container.innerHTML = pending.map(match => {
+            const pending = matches.filter(m => !m.played);
+            const played = matches.filter(m => m.played);
+            
+            let html = '';
+            
+            // Mostrar partidos jugados (editables)
+            if (played.length > 0) {
+                html += '<div class="mb-8"><h3 class="text-xl font-bold mb-4 text-blue-600">✏️ Partidos Jugados (Editable)</h3>';
+                html += played.map(match => {
+                    const home = teams.find(t => t.id === match.homeTeam);
+                    const away = teams.find(t => t.id === match.awayTeam);
+                    
+                    if (!home || !away) return '';
+                    
+                    return `
+                        <div class="match-input-card bg-blue-50">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="bg-blue-500 text-white px-4 py-1 rounded-full font-bold">Fecha ${match.round}</span>
+                                <button onclick="deleteMatch(${match.id})" class="bg-red-500 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-600">
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-center gap-4 flex-wrap">
+                                <div class="flex items-center gap-3">
+                                    <span class="font-bold text-lg">${home.name}</span>
+                                    <img src="${home.shield}" class="w-16 h-16 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
+                                </div>
+                                <input type="number" min="0" id="score-home-${match.id}" 
+                                    class="score-input" value="${match.homeScore}">
+                                <span class="text-3xl font-black text-gray-400">-</span>
+                                <input type="number" min="0" id="score-away-${match.id}" 
+                                    class="score-input" value="${match.awayScore}">
+                                <div class="flex items-center gap-3">
+                                    <img src="${away.shield}" class="w-16 h-16 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
+                                    <span class="font-bold text-lg">${away.name}</span>
+                                </div>
+                            </div>
+                            <button onclick="updateMatchResult(${match.id})" 
+                                class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 mt-4">
+                                ✏️ Actualizar Resultado
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                html += '</div>';
+            }
+            
+            // Mostrar partidos pendientes
+            if (pending.length > 0) {
+                html += '<div><h3 class="text-xl font-bold mb-4 text-green-600">⚽ Partidos Pendientes</h3>';
+                html += pending.map(match => {
                 const home = teams.find(t => t.id === match.homeTeam);
                 const away = teams.find(t => t.id === match.awayTeam);
                 
