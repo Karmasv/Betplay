@@ -39,7 +39,7 @@
     
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <h1 class="text-3xl font-black text-gray-800 mb-6 text-center">🔐 Panel Admin</h1>
+            <h1 class="text-3xl font-black text-gray-800 mb-6 text-center">🔒 Panel Admin</h1>
             <input type="password" id="password-input" placeholder="Contraseña" 
                 class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4 focus:border-green-500 focus:outline-none">
             <button onclick="checkPassword()"
@@ -212,18 +212,15 @@
     </div>
 
     <script>
-        const PASSWORD = 'ssyntax.gg';
+        const PASSWORD = 'ssyntaxdev.gg';
         let teamsD1 = [];
         let teamsD2 = [];
         let matchesD1 = [];
         let matchesD2 = [];
 
+        // Cargar datos al inicio
         window.addEventListener('DOMContentLoaded', function() {
             loadAllData();
-            const passwordInput = document.getElementById('password-input');
-            passwordInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') checkPassword();
-            });
         });
 
         function checkPassword() {
@@ -266,7 +263,7 @@
             const shield = shieldInput.value.trim() || 'https://via.placeholder.com/100?text=ESCUDO';
             
             if (!name) {
-                alert('⚠️ Por favor ingresa un nombre');
+                alert('Por favor ingresa un nombre');
                 return;
             }
 
@@ -287,8 +284,11 @@
                 shield: shield
             });
 
-            if (division === 'd1') teamsD1 = teams;
-            else teamsD2 = teams;
+            if (division === 'd1') {
+                teamsD1 = teams;
+            } else {
+                teamsD2 = teams;
+            }
 
             localStorage.setItem(`teams_${division}`, JSON.stringify(teams));
             nameInput.value = '';
@@ -300,23 +300,18 @@
         }
 
         function deleteTeam(division, id) {
-            if (!confirm('¿Seguro que deseas eliminar este equipo?\n\n⚠️ También se eliminarán sus partidos.')) return;
+            if (!confirm('¿Seguro que deseas eliminar este equipo?')) return;
             
             if (division === 'd1') {
                 teamsD1 = teamsD1.filter(t => t.id !== id);
-                matchesD1 = matchesD1.filter(m => m.homeTeam !== id && m.awayTeam !== id);
                 localStorage.setItem('teams_d1', JSON.stringify(teamsD1));
-                localStorage.setItem('matches_d1', JSON.stringify(matchesD1));
             } else {
                 teamsD2 = teamsD2.filter(t => t.id !== id);
-                matchesD2 = matchesD2.filter(m => m.homeTeam !== id && m.awayTeam !== id);
                 localStorage.setItem('teams_d2', JSON.stringify(teamsD2));
-                localStorage.setItem('matches_d2', JSON.stringify(matchesD2));
             }
             
             renderTeamsLists();
             updateChampionSelects();
-            alert('✅ Equipo eliminado');
         }
 
         function renderTeamsLists() {
@@ -330,24 +325,15 @@
             
             const teams = division === 'd1' ? teamsD1 : teamsD2;
             
-            if (teams.length === 0) {
-                container.innerHTML = '<p class="text-center py-4 text-gray-500">No hay equipos</p>';
-                return;
-            }
-            
             container.innerHTML = teams.map(team => `
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition border-2 border-transparent hover:border-gray-200">
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                     <div class="flex items-center gap-3">
-                        <img src="${team.shield}" alt="${team.name}" class="w-12 h-12 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
-                        <div>
-                            <span class="font-semibold text-gray-800">${team.name}</span>
-                            <p class="text-xs text-gray-500">${team.played || 0} PJ | ${team.points || 0} Pts</p>
-                        </div>
+                        <img src="${team.shield}" alt="${team.name}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
+                        <span class="font-semibold">${team.name}</span>
                     </div>
                     <button onclick="deleteTeam('${division}', ${team.id})" 
-                        class="bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded-lg transition flex items-center gap-2 shadow-md hover:shadow-lg">
-                        <span>🗑️</span>
-                        <span>Eliminar</span>
+                        class="text-red-600 hover:text-red-800 font-bold px-3 py-1 rounded hover:bg-red-50">
+                        🗑️ Eliminar
                     </button>
                 </div>
             `).join('');
@@ -383,10 +369,10 @@
                                 <img src="${home.shield}" class="w-16 h-16 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
                             </div>
                             <input type="number" min="0" id="score-home-${match.id}" 
-                                class="score-input" placeholder="0">
+                                class="score-input" placeholder="0" value="">
                             <span class="text-3xl font-black text-gray-400">-</span>
                             <input type="number" min="0" id="score-away-${match.id}" 
-                                class="score-input" placeholder="0">
+                                class="score-input" placeholder="0" value="">
                             <div class="flex items-center gap-3">
                                 <img src="${away.shield}" class="w-16 h-16 object-contain" onerror="this.src='https://via.placeholder.com/100?text=?'">
                                 <span class="font-bold text-lg">${away.name}</span>
@@ -412,7 +398,7 @@
             const awayScore = parseInt(document.getElementById(`score-away-${matchId}`).value);
 
             if (isNaN(homeScore) || isNaN(awayScore) || homeScore < 0 || awayScore < 0) {
-                alert('⚠️ Por favor ingresa resultados válidos');
+                alert('Por favor ingresa resultados válidos');
                 return;
             }
 
@@ -429,6 +415,7 @@
             }
 
             recalculateTable(division);
+
             alert('✅ Resultado guardado correctamente');
             loadPendingMatches();
         }
@@ -481,8 +468,12 @@
             });
 
             localStorage.setItem(`teams_${division}`, JSON.stringify(teams));
-            if (division === 'd1') teamsD1 = teams;
-            else teamsD2 = teams;
+            
+            if (division === 'd1') {
+                teamsD1 = teams;
+            } else {
+                teamsD2 = teams;
+            }
         }
 
         function generateFixture() {
@@ -491,7 +482,7 @@
             const teams = division === 'd1' ? teamsD1 : teamsD2;
 
             if (teams.length < 2) {
-                alert('⚠️ Necesitas al menos 2 equipos');
+                alert('Necesitas al menos 2 equipos para generar un fixture');
                 return;
             }
 
@@ -500,6 +491,7 @@
 
             for (let round = 1; round <= numRounds; round++) {
                 const shuffled = [...teams].sort(() => Math.random() - 0.5);
+                
                 for (let i = 0; i < shuffled.length; i += 2) {
                     if (i + 1 < shuffled.length) {
                         matches.push({
@@ -523,16 +515,17 @@
                 localStorage.setItem('matches_d2', JSON.stringify(matchesD2));
             }
 
-            alert('✅ Fixture generado: ' + matches.length + ' partidos');
+            alert('✅ Fixture generado exitosamente');
+            loadPendingMatches();
         }
 
         function updateCopaBracket() {
             loadAllData();
-            const d1Round5 = matchesD1.filter(m => m.round === 5 && m.played).length > 0;
-            const d2Round5 = matchesD2.filter(m => m.round === 5 && m.played).length > 0;
+            const d1Round5Complete = matchesD1.filter(m => m.round === 5 && m.played).length > 0;
+            const d2Round5Complete = matchesD2.filter(m => m.round === 5 && m.played).length > 0;
 
-            if (!d1Round5 && !d2Round5) {
-                document.getElementById('copa-status').textContent = 'Esperando Fecha 5...';
+            if (!d1Round5Complete && !d2Round5Complete) {
+                document.getElementById('copa-status').textContent = 'Esperando finalización de Fecha 5...';
                 return;
             }
 
@@ -541,7 +534,11 @@
 
             const sortedD1 = [...teamsD1].sort((a,b) => b.points - a.points || b.gd - a.gd);
             const sortedD2 = [...teamsD2].sort((a,b) => b.points - a.points || b.gd - a.gd);
-            const qualified = [...sortedD1.slice(0, 8), ...sortedD2.slice(0, 8)];
+
+            const qualified = [
+                ...sortedD1.slice(0, 8),
+                ...sortedD2.slice(0, 8)
+            ];
 
             const bracket = {
                 octavos: [],
@@ -559,13 +556,17 @@
                 });
             }
 
-            for (let i = 0; i < 4; i++) bracket.cuartos.push({ team1: null, team2: null, score1: null, score2: null });
-            for (let i = 0; i < 2; i++) bracket.semifinales.push({ team1: null, team2: null, score1: null, score2: null });
+            for (let i = 0; i < 4; i++) {
+                bracket.cuartos.push({ team1: null, team2: null, score1: null, score2: null });
+            }
+            for (let i = 0; i < 2; i++) {
+                bracket.semifinales.push({ team1: null, team2: null, score1: null, score2: null });
+            }
             bracket.final = { team1: null, team2: null, score1: null, score2: null };
 
             localStorage.setItem('copa_bracket', JSON.stringify(bracket));
-            document.getElementById('copa-status').textContent = '✅ Bracket generado con ' + qualified.length + ' equipos';
-            alert('✅ Bracket Copa Colombia actualizado');
+            document.getElementById('copa-status').textContent = '✅ Bracket generado con ' + qualified.length + ' equipos clasificados';
+            alert('✅ Bracket de Copa Colombia actualizado');
         }
 
         function createSuperliga() {
@@ -573,7 +574,7 @@
             const t2Id = parseInt(document.getElementById('champion-t2').value);
 
             if (!t1Id || !t2Id) {
-                alert('⚠️ Selecciona ambos campeones');
+                alert('Por favor selecciona ambos campeones');
                 return;
             }
 
@@ -582,16 +583,21 @@
             const team2 = allTeams.find(t => t.id === t2Id);
 
             if (!team1 || !team2) {
-                alert('❌ Equipos no encontrados');
+                alert('Error: equipos no encontrados');
                 return;
             }
 
             const bracket = {
-                final: { team1, team2, score1: null, score2: null }
+                final: {
+                    team1: team1,
+                    team2: team2,
+                    score1: null,
+                    score2: null
+                }
             };
 
             localStorage.setItem('superliga_bracket', JSON.stringify(bracket));
-            alert('✅ Superliga creada');
+            alert('✅ Superliga creada exitosamente');
         }
 
         function updateChampionSelects() {
@@ -615,6 +621,16 @@
 
             if (tab === 'resultados') loadPendingMatches();
         }
+
+        // Permitir Enter en el input de contraseña
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password-input');
+            if (passwordInput) {
+                passwordInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') checkPassword();
+                });
+            }
+        });
     </script>
 </body>
 </html>
