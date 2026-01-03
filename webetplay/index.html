@@ -29,16 +29,142 @@
         .scale-hover:hover { transform: scale(1.05); }
         html { scroll-behavior: smooth; }
         
-        .bracket-container { display: flex; justify-content: space-around; gap: 2rem; padding: 2rem; overflow-x: auto; }
-        .bracket-round { display: flex; flex-direction: column; justify-content: space-around; min-width: 250px; }
-        .bracket-match { background: white; border-radius: 12px; padding: 1rem; margin: 0.5rem 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s; }
-        .bracket-match:hover { transform: translateY(-4px); box-shadow: 0 8px 12px rgba(0,0,0,0.15); }
-        .bracket-team { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); margin: 0.25rem 0; transition: all 0.2s; }
-        .bracket-team:hover { background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%); }
-        .bracket-team.winner { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); font-weight: bold; }
-        .bracket-team img { width: 32px; height: 32px; object-fit: contain; }
-        .bracket-score { margin-left: auto; font-weight: bold; font-size: 1.25rem; color: #495057; }
-        .bracket-round-title { text-align: center; font-weight: bold; font-size: 1.25rem; margin-bottom: 1rem; color: #495057; text-transform: uppercase; letter-spacing: 1px; }
+        /* Bracket Champions Style */
+        .bracket-champions {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        .bracket-side {
+            display: flex;
+            gap: 3rem;
+        }
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            min-width: 280px;
+            gap: 1rem;
+        }
+        .bracket-round-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #1e40af;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 0.5rem;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .bracket-match {
+            background: white;
+            border-radius: 12px;
+            padding: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+            position: relative;
+        }
+        .bracket-match:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            border-color: #3b82f6;
+        }
+        .bracket-team {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            margin: 0.25rem 0;
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+        .bracket-team:hover {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+        .bracket-team.winner {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 2px solid #10b981;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+        .bracket-team img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        .bracket-team-name {
+            flex: 1;
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.95rem;
+        }
+        .bracket-team.winner .bracket-team-name {
+            color: #065f46;
+        }
+        .bracket-score {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #1f2937;
+            min-width: 35px;
+            text-align: center;
+            padding: 0.25rem 0.5rem;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+        .bracket-team.winner .bracket-score {
+            background: #10b981;
+            color: white;
+        }
+        .bracket-final {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 320px;
+        }
+        .bracket-final .bracket-match {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #f59e0b;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+        }
+        .bracket-final .bracket-round-title {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            font-size: 1.5rem;
+            padding: 1rem;
+            border: 2px solid #f59e0b;
+        }
+        /* Conectores */
+        .bracket-round {
+            position: relative;
+        }
+        .bracket-match::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 2px;
+            background: #cbd5e1;
+        }
+        .bracket-side:first-child .bracket-match::after {
+            right: -30px;
+        }
+        .bracket-side:last-child .bracket-match::after {
+            left: -30px;
+        }
+        .bracket-final .bracket-match::after {
+            display: none;
+        }
     </style>
 </head>
 <body class="bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 min-h-screen">
@@ -251,7 +377,8 @@
             <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
                 <div class="text-center mb-8">
                     <h2 class="text-4xl font-black text-gray-800 mb-2">🏆 Copa Colombia</h2>
-                    <p class="text-gray-600">Los primeros 8 equipos de cada división en la Fecha 5 clasifican</p>
+                    <p class="text-gray-600">8 equipos de División 1 vs 8 equipos de División 2</p>
+                    <p class="text-sm text-gray-500 mt-2">Enfrentamientos cruzados • Sistema de eliminación directa</p>
                 </div>
                 <div id="copa-bracket"></div>
             </div>
@@ -379,30 +506,70 @@
                 return;
             }
 
-            let html = '<div class="bracket-container">';
+            let html = '<div class="bracket-champions">';
             
-            html += '<div class="bracket-round"><div class="bracket-round-title">Octavos</div>';
-            copaBracket.octavos.forEach(match => {
-                html += renderBracketMatch(match);
-            });
+            // LADO IZQUIERDO (Top bracket)
+            html += '<div class="bracket-side">';
+            
+            // Octavos (Izquierda - 4 partidos superiores)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Octavos de Final</div>';
+            for (let i = 0; i < 4; i++) {
+                html += renderBracketMatch(copaBracket.octavos[i]);
+            }
             html += '</div>';
-
-            html += '<div class="bracket-round"><div class="bracket-round-title">Cuartos</div>';
-            copaBracket.cuartos.forEach(match => {
-                html += renderBracketMatch(match);
-            });
+            
+            // Cuartos (Izquierda - 2 partidos superiores)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Cuartos de Final</div>';
+            for (let i = 0; i < 2; i++) {
+                html += renderBracketMatch(copaBracket.cuartos[i]);
+            }
             html += '</div>';
-
-            html += '<div class="bracket-round"><div class="bracket-round-title">Semifinales</div>';
-            copaBracket.semifinales.forEach(match => {
-                html += renderBracketMatch(match);
-            });
+            
+            // Semifinal (Izquierda - 1 partido)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Semifinal</div>';
+            html += renderBracketMatch(copaBracket.semifinales[0]);
             html += '</div>';
-
-            html += '<div class="bracket-round"><div class="bracket-round-title">Final</div>';
+            
+            html += '</div>'; // Fin lado izquierdo
+            
+            // FINAL (Centro)
+            html += '<div class="bracket-final">';
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">🏆 FINAL 🏆</div>';
             html += renderBracketMatch(copaBracket.final);
             html += '</div>';
-
+            html += '</div>';
+            
+            // LADO DERECHO (Bottom bracket)
+            html += '<div class="bracket-side">';
+            
+            // Semifinal (Derecha - 1 partido)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Semifinal</div>';
+            html += renderBracketMatch(copaBracket.semifinales[1]);
+            html += '</div>';
+            
+            // Cuartos (Derecha - 2 partidos inferiores)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Cuartos de Final</div>';
+            for (let i = 2; i < 4; i++) {
+                html += renderBracketMatch(copaBracket.cuartos[i]);
+            }
+            html += '</div>';
+            
+            // Octavos (Derecha - 4 partidos inferiores)
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">Octavos de Final</div>';
+            for (let i = 4; i < 8; i++) {
+                html += renderBracketMatch(copaBracket.octavos[i]);
+            }
+            html += '</div>';
+            
+            html += '</div>'; // Fin lado derecho
+            
             html += '</div>';
             container.innerHTML = html;
         }
@@ -414,16 +581,24 @@
                 return;
             }
 
-            let html = '<div class="bracket-container justify-center">';
-            html += '<div class="bracket-round"><div class="bracket-round-title">Final</div>';
+            let html = '<div class="bracket-champions justify-center">';
+            html += '<div class="bracket-final">';
+            html += '<div class="bracket-round">';
+            html += '<div class="bracket-round-title">⭐ SUPERLIGA FINAL ⭐</div>';
             html += renderBracketMatch(superligaBracket.final);
-            html += '</div></div>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
             container.innerHTML = html;
         }
 
         function renderBracketMatch(match) {
             if (!match || !match.team1 || !match.team2) {
-                return `<div class="bracket-match"><p class="text-center text-gray-400">Por definir</p></div>`;
+                return `
+                    <div class="bracket-match">
+                        <p class="text-center text-gray-400 py-4">Por definir</p>
+                    </div>
+                `;
             }
 
             const team1Winner = match.score1 !== null && match.score2 !== null && match.score1 > match.score2;
@@ -433,13 +608,13 @@
                 <div class="bracket-match">
                     <div class="bracket-team ${team1Winner ? 'winner' : ''}">
                         <img src="${match.team1.shield}" alt="${match.team1.name}" onerror="this.src='https://via.placeholder.com/100?text=?'">
-                        <span>${match.team1.name}</span>
-                        ${match.score1 !== null ? `<span class="bracket-score">${match.score1}</span>` : ''}
+                        <span class="bracket-team-name">${match.team1.name}</span>
+                        ${match.score1 !== null ? `<span class="bracket-score">${match.score1}</span>` : '<span class="bracket-score">-</span>'}
                     </div>
                     <div class="bracket-team ${team2Winner ? 'winner' : ''}">
                         <img src="${match.team2.shield}" alt="${match.team2.name}" onerror="this.src='https://via.placeholder.com/100?text=?'">
-                        <span>${match.team2.name}</span>
-                        ${match.score2 !== null ? `<span class="bracket-score">${match.score2}</span>` : ''}
+                        <span class="bracket-team-name">${match.team2.name}</span>
+                        ${match.score2 !== null ? `<span class="bracket-score">${match.score2}</span>` : '<span class="bracket-score">-</span>'}
                     </div>
                 </div>
             `;
