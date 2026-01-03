@@ -230,16 +230,6 @@
         let matchesD2 = [];
         let isLoggedIn = false;
 
-        // 🔧 FUNCIONES DE ALMACENAMIENTO (localStorage)
-        function saveData(key, value) {
-            localStorage.setItem(key, JSON.stringify(value));
-        }
-
-        function loadData(key) {
-            const data = localStorage.getItem(key);
-            return data ? JSON.parse(data) : null;
-        }
-
         function checkPassword() {
             const input = document.getElementById('password-input').value;
             if (input === PASSWORD) {
@@ -265,10 +255,10 @@
         }
 
         function loadAllData() {
-            teamsD1 = loadData('teams_d1') || [];
-            teamsD2 = loadData('teams_d2') || [];
-            matchesD1 = loadData('matches_d1') || [];
-            matchesD2 = loadData('matches_d2') || [];
+            teamsD1 = JSON.parse(localStorage.getItem('teams_d1') || '[]');
+            teamsD2 = JSON.parse(localStorage.getItem('teams_d2') || '[]');
+            matchesD1 = JSON.parse(localStorage.getItem('matches_d1') || '[]');
+            matchesD2 = JSON.parse(localStorage.getItem('matches_d2') || '[]');
         }
 
         function addTeam(division) {
@@ -328,12 +318,12 @@
 
         function saveTeams(division) {
             const teams = division === 'd1' ? teamsD1 : teamsD2;
-            saveData(`teams_${division}`, teams);
+            localStorage.setItem(`teams_${division}`, JSON.stringify(teams));
         }
 
         function saveMatches(division) {
             const matches = division === 'd1' ? matchesD1 : matchesD2;
-            saveData(`matches_${division}`, matches);
+            localStorage.setItem(`matches_${division}`, JSON.stringify(matches));
         }
 
         function renderTeamsLists() {
@@ -572,7 +562,7 @@
             }
             bracket.final = { team1: null, team2: null, score1: null, score2: null };
 
-            saveData('copa_bracket', bracket);
+            localStorage.setItem('copa_bracket', JSON.stringify(bracket));
             document.getElementById('copa-status').textContent = '✅ Bracket generado con ' + qualified.length + ' equipos clasificados';
             alert('✅ Bracket de Copa Colombia actualizado');
         }
@@ -599,7 +589,7 @@
                 }
             };
 
-            saveData('superliga_bracket', bracket);
+            localStorage.setItem('superliga_bracket', JSON.stringify(bracket));
             alert('✅ Superliga creada exitosamente');
         }
 
