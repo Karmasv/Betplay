@@ -149,6 +149,25 @@
         let d1 = [], d2 = [], m1 = [], m2 = [], copa = null;
         const PWD = 'ssyntaxdev.gg';
 
+        // Definir login primero para que esté disponible
+        window.login = login;
+        window.logout = logout;
+        window.addTeam = addTeam;
+        window.delTeam = delTeam;
+        window.genFixture = genFixture;
+        window.loadMatches = loadMatches;
+        window.loadEditMatches = loadEditMatches;
+        window.updateResult = updateResult;
+        window.deleteResult = deleteResult;
+        window.saveResult = saveResult;
+        window.showTab = showTab;
+        window.genCopa = genCopa;
+        window.loadCopaMatches = loadCopaMatches;
+        window.saveCopaIda = saveCopaIda;
+        window.saveCopaVuelta = saveCopaVuelta;
+        window.delCopaIda = delCopaIda;
+        window.delCopaVuelta = delCopaVuelta;
+
         function load() {
             d1 = JSON.parse(localStorage.getItem('teams_d1') || '[]');
             d2 = JSON.parse(localStorage.getItem('teams_d2') || '[]');
