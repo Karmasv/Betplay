@@ -9,6 +9,36 @@
         body { font-family: system-ui, -apple-system, sans-serif; }
         .tab-active { background: #10b981 !important; color: white !important; }
     </style>
+    <script>
+        let d1 = [], d2 = [], m1 = [], m2 = [], copa = null;
+        const PWD = 'ssyntaxdev.gg';
+
+        function load() {
+            d1 = JSON.parse(localStorage.getItem('teams_d1') || '[]');
+            d2 = JSON.parse(localStorage.getItem('teams_d2') || '[]');
+            m1 = JSON.parse(localStorage.getItem('matches_d1') || '[]');
+            m2 = JSON.parse(localStorage.getItem('matches_d2') || '[]');
+            copa = JSON.parse(localStorage.getItem('copa_bracket') || 'null');
+        }
+
+        function login() {
+            if (document.getElementById('pwd').value === PWD) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                load();
+                renderLists();
+            } else {
+                document.getElementById('error').classList.remove('hidden');
+                setTimeout(() => document.getElementById('error').classList.add('hidden'), 3000);
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('pwd').value = '';
+        }
+    </script>
 </head>
 <body class="bg-gray-100">
     
@@ -145,35 +175,7 @@
     </div>
 
     <script>
-        let d1 = [], d2 = [], m1 = [], m2 = [], copa = null;
-        const PWD = 'ssyntaxdev.gg';
-
-        function load() {
-            d1 = JSON.parse(localStorage.getItem('teams_d1') || '[]');
-            d2 = JSON.parse(localStorage.getItem('teams_d2') || '[]');
-            m1 = JSON.parse(localStorage.getItem('matches_d1') || '[]');
-            m2 = JSON.parse(localStorage.getItem('matches_d2') || '[]');
-            copa = JSON.parse(localStorage.getItem('copa_bracket') || 'null');
-        }
-
-        function login() {
-            if (document.getElementById('pwd').value === PWD) {
-                document.getElementById('login-screen').classList.add('hidden');
-                document.getElementById('admin-panel').classList.remove('hidden');
-                load();
-                renderLists();
-            } else {
-                document.getElementById('error').classList.remove('hidden');
-                setTimeout(() => document.getElementById('error').classList.add('hidden'), 3000);
-            }
-        }
-
-        function logout() {
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('admin-panel').classList.add('hidden');
-            document.getElementById('pwd').value = '';
-        }
-
+        // Resto de funciones
         function addTeam(div) {
             const name = document.getElementById('name-' + div).value.trim();
             const shield = document.getElementById('shield-' + div).value.trim() || 'https://via.placeholder.com/100';
