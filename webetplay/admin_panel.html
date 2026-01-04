@@ -16,8 +16,7 @@
         <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
             <h1 class="text-3xl font-black text-gray-800 mb-6 text-center">🔒 Panel Admin</h1>
             <input type="password" id="pwd" placeholder="Contraseña" 
-                class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4 focus:border-green-500 focus:outline-none"
-                onkeydown="if(event.key === 'Enter') { event.preventDefault(); login(); }">
+                class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4 focus:border-green-500 focus:outline-none">
             <button onclick="login()"
                 class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition">
                 Ingresar
@@ -148,25 +147,6 @@
     <script>
         let d1 = [], d2 = [], m1 = [], m2 = [], copa = null;
         const PWD = 'ssyntaxdev.gg';
-
-        // Definir login primero para que esté disponible
-        window.login = login;
-        window.logout = logout;
-        window.addTeam = addTeam;
-        window.delTeam = delTeam;
-        window.genFixture = genFixture;
-        window.loadMatches = loadMatches;
-        window.loadEditMatches = loadEditMatches;
-        window.updateResult = updateResult;
-        window.deleteResult = deleteResult;
-        window.saveResult = saveResult;
-        window.showTab = showTab;
-        window.genCopa = genCopa;
-        window.loadCopaMatches = loadCopaMatches;
-        window.saveCopaIda = saveCopaIda;
-        window.saveCopaVuelta = saveCopaVuelta;
-        window.delCopaIda = delCopaIda;
-        window.delCopaVuelta = delCopaVuelta;
 
         function load() {
             d1 = JSON.parse(localStorage.getItem('teams_d1') || '[]');
