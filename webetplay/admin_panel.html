@@ -453,45 +453,122 @@
                         </p>
                         
                         <!-- IDA -->
-                        <div class="mb-4 p-3 bg-blue-50 rounded-lg">
-                            <p class="text-center font-bold text-blue-600 mb-2">IDA ${m.playedIda ? '✅' : ''}</p>
+                        <div class="mb-4 p-3 ${m.playedIda ? 'bg-blue-100' : 'bg-blue-50'} rounded-lg border-2 ${m.playedIda ? 'border-blue-400' : 'border-blue-200'}">
+                            <p class="text-center font-bold text-blue-600 mb-2">
+                                IDA ${m.playedIda ? '✅ Jugado' : '⏳ Pendiente'}
+                            </p>
                             <div class="flex items-center justify-center gap-4 flex-wrap">
                                 <span class="font-bold">${m.team1.name}</span>
-                                <input type="number" id="ida1-${phase}${i}" min="0" value="${m.ida1 !== null ? m.ida1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                                <input type="number" id="ida1-${phase}${i}" min="0" value="${m.ida1 !== null ? m.ida1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2 ${m.playedIda ? 'bg-white' : ''}">
                                 <span class="text-2xl">-</span>
-                                <input type="number" id="ida2-${phase}${i}" min="0" value="${m.ida2 !== null ? m.ida2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                                <input type="number" id="ida2-${phase}${i}" min="0" value="${m.ida2 !== null ? m.ida2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2 ${m.playedIda ? 'bg-white' : ''}">
                                 <span class="font-bold">${m.team2.name}</span>
                             </div>
-                            <button onclick="saveCopaIda('${phase}', ${i})" class="w-full bg-blue-600 text-white font-bold py-2 rounded-lg mt-2">
-                                💾 ${m.playedIda ? 'Actualizar' : 'Guardar'} Ida
-                            </button>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="saveCopaIda('${phase}', ${i})" class="flex-1 ${m.playedIda ? 'bg-blue-500' : 'bg-blue-600'} text-white font-bold py-2 rounded-lg">
+                                    ${m.playedIda ? '✏️ Actualizar' : '💾 Guardar'} Ida
+                                </button>
+                                ${m.playedIda ? `
+                                    <button onclick="delCopaIda('${phase}', ${i})" class="bg-red-500 text-white font-bold py-2 px-4 rounded-lg">
+                                        🗑️
+                                    </button>
+                                ` : ''}
+                            </div>
                         </div>
 
                         <!-- VUELTA -->
-                        <div class="p-3 bg-orange-50 rounded-lg">
-                            <p class="text-center font-bold text-orange-600 mb-2">VUELTA ${m.playedVuelta ? '✅' : ''}</p>
+                        <div class="p-3 ${m.playedVuelta ? 'bg-orange-100' : 'bg-orange-50'} rounded-lg border-2 ${m.playedVuelta ? 'border-orange-400' : 'border-orange-200'}">
+                            <p class="text-center font-bold text-orange-600 mb-2">
+                                VUELTA ${m.playedVuelta ? '✅ Jugado' : '⏳ Pendiente'}
+                            </p>
                             <div class="flex items-center justify-center gap-4 flex-wrap">
                                 <span class="font-bold">${m.team2.name}</span>
-                                <input type="number" id="vuelta2-${phase}${i}" min="0" value="${m.vuelta2 !== null ? m.vuelta2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                                <input type="number" id="vuelta2-${phase}${i}" min="0" value="${m.vuelta2 !== null ? m.vuelta2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2 ${m.playedVuelta ? 'bg-white' : ''}">
                                 <span class="text-2xl">-</span>
-                                <input type="number" id="vuelta1-${phase}${i}" min="0" value="${m.vuelta1 !== null ? m.vuelta1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                                <input type="number" id="vuelta1-${phase}${i}" min="0" value="${m.vuelta1 !== null ? m.vuelta1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2 ${m.playedVuelta ? 'bg-white' : ''}">
                                 <span class="font-bold">${m.team1.name}</span>
                             </div>
-                            <button onclick="saveCopaVuelta('${phase}', ${i})" class="w-full bg-orange-600 text-white font-bold py-2 rounded-lg mt-2">
-                                💾 ${m.playedVuelta ? 'Actualizar' : 'Guardar'} Vuelta
-                            </button>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="saveCopaVuelta('${phase}', ${i})" class="flex-1 ${m.playedVuelta ? 'bg-orange-500' : 'bg-orange-600'} text-white font-bold py-2 rounded-lg">
+                                    ${m.playedVuelta ? '✏️ Actualizar' : '💾 Guardar'} Vuelta
+                                </button>
+                                ${m.playedVuelta ? `
+                                    <button onclick="delCopaVuelta('${phase}', ${i})" class="bg-red-500 text-white font-bold py-2 px-4 rounded-lg">
+                                        🗑️
+                                    </button>
+                                ` : ''}
+                            </div>
                         </div>
 
-                        ${m.playedIda || m.playedVuelta ? `
-                            <button onclick="delCopaMatch('${phase}', ${i})" class="w-full bg-red-500 text-white font-bold py-2 rounded-lg mt-3">
-                                🗑️ Eliminar Serie Completa
-                            </button>
+                        ${m.playedIda && m.playedVuelta ? `
+                            <div class="mt-3 p-3 bg-green-50 rounded-lg border-2 border-green-400">
+                                <p class="text-center font-bold text-green-700">
+                                    MARCADOR GLOBAL: ${m.team1.name} ${global1} - ${global2} ${m.team2.name}
+                                </p>
+                            </div>
                         ` : ''}
                     </div>
                 `;
             }).join('');
 
             container.innerHTML = html;
+        }
+
+        function delCopaIda(phase, idx) {
+            if (!confirm('¿Eliminar resultado de IDA? (La vuelta se mantiene)')) return;
+
+            const matches = phase === 'tercero' ? [copa.tercero] : copa[phase];
+            const match = matches[idx];
+            
+            match.ida1 = null;
+            match.ida2 = null;
+            match.playedIda = false;
+
+            // Si la vuelta está jugada pero la ida no, limpiar avance
+            if (match.playedVuelta && !match.playedIda) {
+                limpiarAvance(phase, idx);
+            }
+
+            localStorage.setItem('copa_bracket', JSON.stringify(copa));
+            alert('✅ Ida eliminada');
+            loadCopaMatches();
+        }
+
+        function delCopaVuelta(phase, idx) {
+            if (!confirm('¿Eliminar resultado de VUELTA? (La ida se mantiene)')) return;
+
+            const matches = phase === 'tercero' ? [copa.tercero] : copa[phase];
+            const match = matches[idx];
+            
+            match.vuelta1 = null;
+            match.vuelta2 = null;
+            match.playedVuelta = false;
+
+            // Limpiar avance porque ya no está completa la serie
+            limpiarAvance(phase, idx);
+
+            localStorage.setItem('copa_bracket', JSON.stringify(copa));
+            alert('✅ Vuelta eliminada');
+            loadCopaMatches();
+        }
+
+        function limpiarAvance(phase, idx) {
+            if (phase === 'octavos') {
+                const cIdx = Math.floor(idx / 2);
+                const pos = idx % 2 === 0 ? 'team1' : 'team2';
+                copa.cuartos[cIdx][pos] = null;
+            } else if (phase === 'cuartos') {
+                const sIdx = Math.floor(idx / 2);
+                const pos = idx % 2 === 0 ? 'team1' : 'team2';
+                copa.semifinales[sIdx][pos] = null;
+            } else if (phase === 'semifinales') {
+                if (idx === 0) {
+                    copa.final.team1 = null;
+                } else {
+                    copa.final.team2 = null;
+                }
+                copa.tercero = {};
+            }
         }
 
         function saveCopaIda(phase, idx) {
