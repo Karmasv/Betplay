@@ -17,7 +17,7 @@
             <h1 class="text-3xl font-black text-gray-800 mb-6 text-center">🔒 Panel Admin</h1>
             <input type="password" id="pwd" placeholder="Contraseña" 
                 class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4 focus:border-green-500 focus:outline-none"
-                onkeypress="if(event.key === 'Enter') login()">
+                onkeydown="if(event.key === 'Enter') { event.preventDefault(); login(); }">
             <button onclick="login()"
                 class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition">
                 Ingresar
