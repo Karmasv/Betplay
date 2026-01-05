@@ -582,14 +582,6 @@
                 };
             }
         });
-    </script>
-</body>
-</html>.stringify(copa));
-            document.getElementById('copa-status').textContent = '✅ Bracket generado';
-            document.getElementById('copa-results').style.display = 'block';
-            cargarCopa();
-            alert('✅ Copa Colombia generada');
-        }
 
         function cargarCopa() {
             if (!copa) return;
@@ -615,9 +607,9 @@
                         </p>
                         <div class="flex items-center justify-center gap-4 flex-wrap">
                             <span class="font-bold">${m.team1.name}</span>
-                            <input type="number" id="c1-${fase}-${i}" min="0" value="${m.score1 !== null ? m.score1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2" ${m.played ? '' : ''}>
+                            <input type="number" id="c1-${fase}-${i}" min="0" value="${m.score1 !== null ? m.score1 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
                             <span class="text-2xl">-</span>
-                            <input type="number" id="c2-${fase}-${i}" min="0" value="${m.score2 !== null ? m.score2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2" ${m.played ? '' : ''}>
+                            <input type="number" id="c2-${fase}-${i}" min="0" value="${m.score2 !== null ? m.score2 : ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
                             <span class="font-bold">${m.team2.name}</span>
                         </div>
                         <div class="flex gap-2 mt-3">
@@ -643,7 +635,6 @@
             partido.score2 = a;
             partido.played = true;
 
-            // Avanzar ganador
             if (h !== a) {
                 const ganador = h > a ? partido.team1 : partido.team2;
                 
@@ -663,9 +654,8 @@
                     }
                 }
             }
-
-            localStorage.setItem('copa_bracket', JSON
-                .stringify(copa));
+            
+            localStorage.setItem('copa_bracket', JSON.stringify(copa));
             alert('✅ Resultado guardado');
             cargarCopa();
         }
