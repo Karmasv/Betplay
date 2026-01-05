@@ -514,9 +514,10 @@
             }
 
             localStorage.setItem('copa_bracket', JSON.stringify(copa));
-
-            alert('✅ Resultado guardado');
+            document.getElementById('copa-status').textContent = '✅ Bracket generado';
+            document.getElementById('copa-results').style.display = 'block';
             cargarCopa();
+            alert('✅ Copa Colombia generada');
         }
 
         function borrarCopa(fase, idx) {
@@ -573,7 +574,7 @@
             }
         }
 
-        // Enter key
+       // Enter key
         document.addEventListener('DOMContentLoaded', function() {
             const passInput = document.getElementById('pass');
             if (passInput) {
