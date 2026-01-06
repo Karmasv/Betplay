@@ -6,341 +6,664 @@
     <title>Admin - Liga BetPlay</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Discord OAuth2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/auth-ui-shared"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/auth-ui-vue"></script>
+    <style>
+        .discord-btn {
+            background: #5865F2;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .discord-btn:hover {
+            background: #4752C4;
+            transform: translateY(-2px);
+        }
+        .unauthorized {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px;
+        }
+    </style>
 </head>
-<body class="bg-gray-100">
+<body class="bg-gray-100 min-h-screen">
     
-    <div id="setup-screen" class="min-h-screen flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl p-6 shadow max-w-md w-full">
-            <h1 class="text-2xl font-bold mb-6">⚙️ Configurar Panel Admin</h1>
-            
-            <div class="mb-4">
-                <label class="block mb-2">URL de Supabase:</label>
-                <input type="text" id="supabase-url" class="w-full border p-2 rounded" 
-                       placeholder="https://tuproyecto.supabase.co">
+    <!-- Pantalla de login -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 shadow-xl max-w-md w-full">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">🔐 Panel Admin</h1>
+                <p class="text-gray-600">Liga BetPlay DiMayor Haxball</p>
+                <p class="text-sm text-gray-500 mt-2">Acceso restringido para administradores</p>
             </div>
             
-            <div class="mb-6">
-                <label class="block mb-2">Clave de Supabase:</label>
-                <input type="text" id="supabase-key" class="w-full border p-2 rounded" 
-                       placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            <div id="supabase-setup" class="mb-6">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">⚙️ Configurar Conexión</h2>
+                <input type="text" id="supabase-url" placeholder="URL de Supabase" 
+                       class="w-full border p-3 rounded-lg mb-3" 
+                       value="https://tuproyecto.supabase.co">
+                <input type="text" id="supabase-key" placeholder="Clave de Supabase" 
+                       class="w-full border p-3 rounded-lg mb-4">
+                <button onclick="guardarConfigSupabase()" 
+                        class="w-full bg-green-600 text-white p-3 rounded-lg font-bold hover:bg-green-700">
+                    💾 Guardar Configuración
+                </button>
             </div>
             
-            <button onclick="iniciarPanel()" class="w-full bg-green-600 text-white p-2 rounded font-bold">
-                🚀 Iniciar Panel
-            </button>
-            
-            <p class="text-sm text-gray-600 mt-4">
-                Estos datos están en tu proyecto de Supabase → Settings → API
-            </p>
+            <div class="border-t pt-6 mt-6">
+                <p class="text-sm text-gray-600 mb-4 text-center">Acceso autorizado para:</p>
+                <div class="text-xs text-gray-500 space-y-1 mb-6">
+                    <div>• 795019534636810291</div>
+                    <div>• 1241394837349994567</div>
+                </div>
+                
+                <div id="discord-login-section" class="hidden">
+                    <button onclick="iniciarLoginDiscord()" class="discord-btn w-full">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028c.462-.63.872-1.295 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128c.125-.094.25-.188.372-.284a.076.076 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.076.076 0 0 1 .078.01c.12.096.245.19.37.284a.077.077 0 0 1-.006.128a12.3 12.3 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.355.698.765 1.363 1.226 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                        Iniciar sesión con Discord
+                    </button>
+                </div>
+                
+                <div id="manual-login" class="mt-4">
+                    <h3 class="text-sm font-semibold mb-2 text-gray-700">🔑 Acceso Manual (para pruebas)</h3>
+                    <input type="text" id="discord-id-input" placeholder="Tu ID de Discord" 
+                           class="w-full border p-2 rounded mb-2">
+                    <button onclick="verificarAccesoManual()" 
+                            class="w-full bg-gray-600 text-white p-2 rounded font-bold hover:bg-gray-700">
+                        Verificar Acceso
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- Panel admin (solo visible para autorizados) -->
     <div id="admin-panel" class="min-h-screen hidden">
-        <nav class="bg-green-600 text-white p-4">
-            <div class="max-w-7xl mx-auto flex justify-between">
-                <h1 class="text-xl font-bold">⚙️ Panel Admin Liga BetPlay</h1>
-                <button onclick="location.reload()" class="bg-white text-green-600 px-4 py-1 rounded font-bold">
-                    Reiniciar
-                </button>
+        <nav class="bg-green-600 text-white p-4 shadow-lg">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <h1 class="text-xl font-bold">⚙️ Panel Admin Liga BetPlay</h1>
+                    <span id="user-info" class="text-sm bg-green-700 px-2 py-1 rounded"></span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="location.reload()" class="bg-white text-green-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-100">
+                        🔄 Recargar
+                    </button>
+                    <button onclick="cerrarSesion()" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-700">
+                        🚪 Salir
+                    </button>
+                </div>
             </div>
         </nav>
         
         <div class="max-w-7xl mx-auto p-4">
+            <!-- Mensaje de bienvenida -->
+            <div class="bg-white rounded-xl shadow p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">👋 Bienvenido, Administrador</h2>
+                <p class="text-gray-600">Panel de gestión de la Liga BetPlay DiMayor Haxball</p>
+            </div>
+            
+            <!-- Agregar equipo -->
             <div class="bg-white rounded-xl shadow p-6 mb-6">
                 <h2 class="text-2xl font-bold mb-4">👥 Agregar Equipo</h2>
                 
-                <div class="grid md:grid-cols-2 gap-4">
+                <div class="grid md:grid-cols-2 gap-6">
                     <!-- Formulario D1 -->
-                    <div class="border p-4 rounded">
-                        <h3 class="font-bold text-green-600 mb-3">🏆 División 1</h3>
-                        <input type="text" id="nombre-d1" placeholder="Nombre del equipo" class="w-full border p-2 rounded mb-2">
-                        <input type="text" id="escudo-d1" placeholder="URL del escudo" class="w-full border p-2 rounded mb-2">
-                        <button onclick="agregarEquipo('D1')" class="w-full bg-green-600 text-white p-2 rounded">
-                            + Agregar a D1
-                        </button>
+                    <div class="border-2 border-green-200 p-5 rounded-xl bg-green-50">
+                        <h3 class="font-bold text-green-700 text-lg mb-3">🏆 División 1</h3>
+                        <div class="space-y-3">
+                            <input type="text" id="nombre-d1" placeholder="Nombre del equipo" 
+                                   class="w-full border p-3 rounded-lg">
+                            <input type="text" id="escudo-d1" placeholder="URL del escudo" 
+                                   class="w-full border p-3 rounded-lg" 
+                                   value="https://via.placeholder.com/150">
+                            <button onclick="agregarEquipo('D1')" 
+                                    class="w-full bg-green-600 text-white p-3 rounded-lg font-bold hover:bg-green-700">
+                                ➕ Agregar a D1
+                            </button>
+                        </div>
                     </div>
                     
                     <!-- Formulario D2 -->
-                    <div class="border p-4 rounded">
-                        <h3 class="font-bold text-orange-600 mb-3">🥈 División 2</h3>
-                        <input type="text" id="nombre-d2" placeholder="Nombre del equipo" class="w-full border p-2 rounded mb-2">
-                        <input type="text" id="escudo-d2" placeholder="URL del escudo" class="w-full border p-2 rounded mb-2">
-                        <button onclick="agregarEquipo('D2')" class="w-full bg-orange-600 text-white p-2 rounded">
-                            + Agregar a D2
-                        </button>
+                    <div class="border-2 border-orange-200 p-5 rounded-xl bg-orange-50">
+                        <h3 class="font-bold text-orange-700 text-lg mb-3">🥈 División 2</h3>
+                        <div class="space-y-3">
+                            <input type="text" id="nombre-d2" placeholder="Nombre del equipo" 
+                                   class="w-full border p-3 rounded-lg">
+                            <input type="text" id="escudo-d2" placeholder="URL del escudo" 
+                                   class="w-full border p-3 rounded-lg" 
+                                   value="https://via.placeholder.com/150">
+                            <button onclick="agregarEquipo('D2')" 
+                                    class="w-full bg-orange-600 text-white p-3 rounded-lg font-bold hover:bg-orange-700">
+                                ➕ Agregar a D2
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
             
             <!-- Lista de equipos -->
             <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-2xl font-bold mb-4">📋 Equipos Registrados</h2>
-                <div class="grid md:grid-cols-2 gap-4" id="lista-equipos-admin"></div>
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">📋 Equipos Registrados</h2>
+                    <button onclick="cargarEquiposAdmin()" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700">
+                        🔄 Actualizar Lista
+                    </button>
+                </div>
+                
+                <div class="mb-4 flex gap-4">
+                    <button onclick="filtrarEquipos('todos')" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Todos</button>
+                    <button onclick="filtrarEquipos('D1')" class="px-4 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200">D1</button>
+                    <button onclick="filtrarEquipos('D2')" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200">D2</button>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-4" id="lista-equipos-admin">
+                    <div class="text-center py-12 text-gray-500">
+                        Cargando equipos...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estadísticas -->
+            <div class="bg-white rounded-xl shadow p-6 mt-6">
+                <h2 class="text-2xl font-bold mb-4">📊 Estadísticas del Sistema</h2>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-blue-600">Equipos D1</p>
+                        <p class="text-3xl font-bold" id="stats-d1">0</p>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-lg">
+                        <p class="text-sm text-orange-600">Equipos D2</p>
+                        <p class="text-3xl font-bold" id="stats-d2">0</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-green-600">Total Equipos</p>
+                        <p class="text-3xl font-bold" id="stats-total">0</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- REEMPLAZAR EL SCRIPT COMPLETO con este: -->
-<script>
-    let supabase = null;
-    let d1 = [], d2 = []; // Definir las variables que faltaban
-    
-    function iniciarPanel() {
-        const url = document.getElementById('supabase-url').value.trim();
-        const key = document.getElementById('supabase-key').value.trim();
+    <!-- Modal de no autorizado -->
+    <div id="unauthorized-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center">
+            <div class="text-6xl mb-4">🚫</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-3">Acceso Denegado</h2>
+            <p class="text-gray-600 mb-6">Tu ID de Discord no está autorizado para acceder al panel de administración.</p>
+            <button onclick="location.reload()" class="w-full bg-gray-600 text-white p-3 rounded-lg font-bold hover:bg-gray-700">
+                Volver al inicio
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let supabase = null;
+        let d1 = [], d2 = [];
+        let usuarioActual = null;
+        const usuariosAutorizados = ["795019534636810291", "1241394837349994567"];
         
-        if (!url || !key) {
-            alert('Completa ambos campos');
-            return;
-        }
-        
-        // Guardar en localStorage
-        localStorage.setItem('supabase_url', url);
-        localStorage.setItem('supabase_key', key);
-        
-        // Iniciar
-        conectarSupabase();
-    }
-    
-    async function conectarSupabase() {
-        const url = localStorage.getItem('supabase_url');
-        const key = localStorage.getItem('supabase_key');
-        
-        if (!url || !key) return;
-        
-        try {
-            supabase = window.supabase.createClient(url, key);
-            
-            // Ocultar setup, mostrar panel
-            document.getElementById('setup-screen').classList.add('hidden');
-            document.getElementById('admin-panel').classList.remove('hidden');
-            
-            // Cargar equipos
-            await cargarEquiposAdmin();
-            
-        } catch (error) {
-            alert('Error conectando: ' + error.message);
-        }
-    }
-    
-    async function cargarEquiposDB() {
-        try {
-            // Cargar equipos D1
-            const { data: dataD1, error: errorD1 } = await supabase
-                .from('liga_data')
-                .select('data')
-                .eq('id', 'teams_d1')
-                .single();
-                
-            // Cargar equipos D2
-            const { data: dataD2, error: errorD2 } = await supabase
-                .from('liga_data')
-                .select('data')
-                .eq('id', 'teams_d2')
-                .single();
-            
-            d1 = dataD1?.data || [];
-            d2 = dataD2?.data || [];
-            
-            return { d1, d2 };
-        } catch (error) {
-            console.error('Error cargando equipos:', error);
-            return { d1: [], d2: [] };
-        }
-    }
-    
-    async function agregarEquipo(division) {
-        const nombreId = division === 'D1' ? 'nombre-d1' : 'nombre-d2';
-        const escudoId = division === 'D1' ? 'escudo-d1' : 'escudo-d2';
-        
-        const nombre = document.getElementById(nombreId).value.trim();
-        const escudo = document.getElementById(escudoId).value.trim() || 'https://via.placeholder.com/150';
-        
-        if (!nombre) {
-            alert('Ingresa un nombre para el equipo');
-            return;
-        }
-        
-        // Cargar equipos actuales
-        const equiposActuales = await cargarEquiposDB();
-        const equipos = division === 'D1' ? equiposActuales.d1 : equiposActuales.d2;
-        
-        const equipoId = nombre.toLowerCase().replace(/\s+/g, '_');
-        
-        // Verificar si ya existe
-        if (equipos.some(e => e.id === equipoId)) {
-            alert('⚠️ Ya existe un equipo con ese nombre');
-            return;
-        }
-        
-        const nuevoEquipo = {
-            id: equipoId,
-            name: nombre,
-            shield: escudo,
-            played: 0,
-            won: 0,
-            drawn: 0,
-            lost: 0,
-            gf: 0,
-            ga: 0,
-            gd: 0,
-            points: 0
+        // Cargar configuración al iniciar
+        window.onload = function() {
+            cargarConfigSupabase();
         };
         
-        try {
-            const key = 'teams_' + division.toLowerCase();
-            const { error } = await supabase
-                .from('liga_data')
-                .upsert({
-                    id: key,
-                    data: [...equipos, nuevoEquipo],
-                    updated_at: new Date().toISOString()
-                }, {
-                    onConflict: 'id'
-                });
+        function cargarConfigSupabase() {
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
             
-            if (error) throw error;
-            
-            // Actualizar variables locales
-            if (division === 'D1') {
-                d1.push(nuevoEquipo);
+            if (url && key) {
+                document.getElementById('supabase-url').value = url;
+                document.getElementById('supabase-key').value = key;
+                document.getElementById('discord-login-section').classList.remove('hidden');
             } else {
-                d2.push(nuevoEquipo);
+                document.getElementById('discord-login-section').classList.add('hidden');
             }
-            
-            // Limpiar campos
-            document.getElementById(nombreId).value = '';
-            document.getElementById(escudoId).value = '';
-            
-            // Recargar lista
-            await cargarEquiposAdmin();
-            
-            alert(`✅ Equipo "${nombre}" agregado a ${division}`);
-            
-        } catch (error) {
-            alert('Error: ' + error.message);
-            console.error(error);
         }
-    }
-    
-    async function cargarEquiposAdmin() {
-        try {
-            const { d1: equiposD1, d2: equiposD2 } = await cargarEquiposDB();
+        
+        function guardarConfigSupabase() {
+            const url = document.getElementById('supabase-url').value.trim();
+            const key = document.getElementById('supabase-key').value.trim();
             
-            const container = document.getElementById('lista-equipos-admin');
-            
-            if (equiposD1.length === 0 && equiposD2.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-500 col-span-2 py-8">No hay equipos registrados</p>';
+            if (!url || !key) {
+                alert('Por favor, completa ambos campos');
                 return;
             }
             
-            container.innerHTML = '';
-            
-            // Mostrar equipos D1
-            equiposD1.forEach(equipo => {
-                container.innerHTML += `
-                    <div class="border p-4 rounded flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <img src="${equipo.shield}" class="w-10 h-10 rounded" 
-                                 onerror="this.src='https://via.placeholder.com/100'">
-                            <div>
-                                <p class="font-bold">${equipo.name}</p>
-                                <span class="text-sm text-green-600">
-                                    D1 • PJ: ${equipo.played} • Pts: ${equipo.points}
-                                </span>
-                            </div>
-                        </div>
-                        <button onclick="eliminarEquipo('${equipo.id}', 'D1')" 
-                                class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
-                            🗑️ Eliminar
-                        </button>
-                    </div>
-                `;
-            });
-            
-            // Mostrar equipos D2
-            equiposD2.forEach(equipo => {
-                container.innerHTML += `
-                    <div class="border p-4 rounded flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <img src="${equipo.shield}" class="w-10 h-10 rounded" 
-                                 onerror="this.src='https://via.placeholder.com/100'">
-                            <div>
-                                <p class="font-bold">${equipo.name}</p>
-                                <span class="text-sm text-orange-600">
-                                    D2 • PJ: ${equipo.played} • Pts: ${equipo.points}
-                                </span>
-                            </div>
-                        </div>
-                        <button onclick="eliminarEquipo('${equipo.id}', 'D2')" 
-                                class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
-                            🗑️ Eliminar
-                        </button>
-                    </div>
-                `;
-            });
-            
-        } catch (error) {
-            console.error('Error cargando equipos:', error);
-            container.innerHTML = '<p class="text-center text-red-500 col-span-2 py-8">Error cargando equipos</p>';
+            localStorage.setItem('supabase_url', url);
+            localStorage.setItem('supabase_key', key);
+            alert('✅ Configuración guardada. Ahora puedes iniciar sesión.');
+            cargarConfigSupabase();
         }
-    }
-    
-    async function eliminarEquipo(equipoId, division) {
-        if (!confirm(`¿Estás seguro de eliminar este equipo de ${division}?`)) return;
         
-        try {
-            const key = 'teams_' + division.toLowerCase();
+        async function iniciarLoginDiscord() {
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
             
-            // Cargar equipos actuales
-            const { data, error: fetchError } = await supabase
-                .from('liga_data')
-                .select('data')
-                .eq('id', key)
-                .single();
-            
-            if (fetchError) throw fetchError;
-            
-            const equipos = data.data || [];
-            const nuevosEquipos = equipos.filter(e => e.id !== equipoId);
-            
-            const { error: updateError } = await supabase
-                .from('liga_data')
-                .update({ 
-                    data: nuevosEquipos,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', key);
-            
-            if (updateError) throw updateError;
-            
-            // Actualizar variables locales
-            if (division === 'D1') {
-                d1 = d1.filter(e => e.id !== equipoId);
-            } else {
-                d2 = d2.filter(e => e.id !== equipoId);
+            if (!url || !key) {
+                alert('Primero configura la conexión a Supabase');
+                return;
             }
             
-            await cargarEquiposAdmin();
-            alert('✅ Equipo eliminado correctamente');
-            
-        } catch (error) {
-            alert('Error: ' + error.message);
-            console.error(error);
+            try {
+                supabase = window.supabase.createClient(url, key);
+                
+                // Intentar obtener sesión existente
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error) throw error;
+                
+                if (session) {
+                    // Ya hay sesión
+                    await verificarUsuario(session.user);
+                } else {
+                    // Iniciar sesión con Discord
+                    const { data, error } = await supabase.auth.signInWithOAuth({
+                        provider: 'discord',
+                        options: {
+                            redirectTo: window.location.href
+                        }
+                    });
+                    
+                    if (error) throw error;
+                }
+            } catch (error) {
+                console.error('Error de autenticación:', error);
+                alert('Error al conectar con Discord: ' + error.message);
+            }
         }
-    }
-    
-    // Auto-iniciar si hay configuración
-    window.onload = function() {
-        const url = localStorage.getItem('supabase_url');
-        const key = localStorage.getItem('supabase_key');
         
-        if (url && key) {
-            document.getElementById('supabase-url').value = url;
-            document.getElementById('supabase-key').value = key;
-            conectarSupabase();
+        async function verificarUsuario(user) {
+            if (!user) {
+                mostrarNoAutorizado();
+                return;
+            }
+            
+            // Verificar si el usuario está autorizado
+            const userId = user.id;
+            const userName = user.user_metadata?.full_name || user.email || 'Usuario';
+            
+            if (usuariosAutorizados.includes(userId)) {
+                usuarioActual = {
+                    id: userId,
+                    name: userName
+                };
+                mostrarPanelAdmin();
+            } else {
+                mostrarNoAutorizado();
+            }
         }
-    };
-</script>
+        
+        function verificarAccesoManual() {
+            const userId = document.getElementById('discord-id-input').value.trim();
+            
+            if (!userId) {
+                alert('Ingresa un ID de Discord');
+                return;
+            }
+            
+            if (usuariosAutorizados.includes(userId)) {
+                usuarioActual = {
+                    id: userId,
+                    name: 'Usuario Manual'
+                };
+                mostrarPanelAdmin();
+            } else {
+                mostrarNoAutorizado();
+            }
+        }
+        
+        function mostrarPanelAdmin() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            
+            // Mostrar info del usuario
+            if (usuarioActual) {
+                document.getElementById('user-info').textContent = `ID: ${usuarioActual.id}`;
+            }
+            
+            // Inicializar Supabase y cargar datos
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
+            
+            if (url && key) {
+                supabase = window.supabase.createClient(url, key);
+                cargarEquiposAdmin();
+            }
+        }
+        
+        function mostrarNoAutorizado() {
+            document.getElementById('unauthorized-modal').classList.remove('hidden');
+        }
+        
+        function cerrarSesion() {
+            if (supabase) {
+                supabase.auth.signOut();
+            }
+            localStorage.removeItem('admin_session');
+            location.reload();
+        }
+        
+        // Manejo de sesión al cargar la página
+        async function verificarSesionExistente() {
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
+            
+            if (!url || !key) return;
+            
+            supabase = window.supabase.createClient(url, key);
+            
+            const { data: { session }, error } = await supabase.auth.getSession();
+            
+            if (!error && session) {
+                await verificarUsuario(session.user);
+            }
+        }
+        
+        // Llamar a verificar sesión al cargar
+        setTimeout(verificarSesionExistente, 1000);
+        
+        // Funciones de administración de equipos
+        async function cargarEquiposDB() {
+            try {
+                const { data: dataD1, error: errorD1 } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', 'teams_d1')
+                    .single();
+                    
+                const { data: dataD2, error: errorD2 } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', 'teams_d2')
+                    .single();
+                
+                d1 = dataD1?.data || [];
+                d2 = dataD2?.data || [];
+                
+                return { d1, d2 };
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
+                return { d1: [], d2: [] };
+            }
+        }
+        
+        async function agregarEquipo(division) {
+            if (!usuarioActual) {
+                alert('Debes iniciar sesión primero');
+                return;
+            }
+            
+            const nombreId = division === 'D1' ? 'nombre-d1' : 'nombre-d2';
+            const escudoId = division === 'D1' ? 'escudo-d1' : 'escudo-d2';
+            
+            const nombre = document.getElementById(nombreId).value.trim();
+            const escudo = document.getElementById(escudoId).value.trim() || 'https://via.placeholder.com/150';
+            
+            if (!nombre) {
+                alert('Ingresa un nombre para el equipo');
+                return;
+            }
+            
+            // Cargar equipos actuales
+            const equiposActuales = await cargarEquiposDB();
+            const equipos = division === 'D1' ? equiposActuales.d1 : equiposActuales.d2;
+            
+            const equipoId = nombre.toLowerCase()
+                .replace(/\s+/g, '_')
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+            
+            // Verificar si ya existe
+            if (equipos.some(e => e.id === equipoId)) {
+                alert('⚠️ Ya existe un equipo con ese nombre');
+                return;
+            }
+            
+            const nuevoEquipo = {
+                id: equipoId,
+                name: nombre,
+                shield: escudo,
+                played: 0,
+                won: 0,
+                drawn: 0,
+                lost: 0,
+                gf: 0,
+                ga: 0,
+                gd: 0,
+                points: 0,
+                added_by: usuarioActual.id,
+                added_at: new Date().toISOString()
+            };
+            
+            try {
+                const key = 'teams_' + division.toLowerCase();
+                const { error } = await supabase
+                    .from('liga_data')
+                    .upsert({
+                        id: key,
+                        data: [...equipos, nuevoEquipo],
+                        updated_at: new Date().toISOString(),
+                        updated_by: usuarioActual.id
+                    }, {
+                        onConflict: 'id'
+                    });
+                
+                if (error) throw error;
+                
+                // Actualizar variables locales
+                if (division === 'D1') {
+                    d1.push(nuevoEquipo);
+                } else {
+                    d2.push(nuevoEquipo);
+                }
+                
+                // Limpiar campos
+                document.getElementById(nombreId).value = '';
+                document.getElementById(escudoId).value = 'https://via.placeholder.com/150';
+                
+                // Recargar lista
+                await cargarEquiposAdmin();
+                
+                alert(`✅ Equipo "${nombre}" agregado a ${division}`);
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error(error);
+            }
+        }
+        
+        async function cargarEquiposAdmin() {
+            try {
+                const { d1: equiposD1, d2: equiposD2 } = await cargarEquiposDB();
+                
+                const container = document.getElementById('lista-equipos-admin');
+                
+                // Actualizar estadísticas
+                document.getElementById('stats-d1').textContent = equiposD1.length;
+                document.getElementById('stats-d2').textContent = equiposD2.length;
+                document.getElementById('stats-total').textContent = equiposD1.length + equiposD2.length;
+                
+                if (equiposD1.length === 0 && equiposD2.length === 0) {
+                    container.innerHTML = '<p class="text-center text-gray-500 col-span-2 py-8">No hay equipos registrados</p>';
+                    return;
+                }
+                
+                let html = '';
+                
+                // Mostrar equipos D1
+                equiposD1.forEach(equipo => {
+                    html += `
+                        <div class="border border-green-200 p-4 rounded-xl bg-green-50">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-3">
+                                    <img src="${equipo.shield}" class="w-12 h-12 rounded-lg" 
+                                         onerror="this.src='https://via.placeholder.com/150'">
+                                    <div>
+                                        <p class="font-bold text-gray-800">${equipo.name}</p>
+                                        <span class="text-sm text-green-600 font-semibold">
+                                            D1 • Pts: ${equipo.points || 0}
+                                        </span>
+                                        <p class="text-xs text-gray-500 mt-1">
+                                            ID: ${equipo.id}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button onclick="eliminarEquipo('${equipo.id}', 'D1')" 
+                                        class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
+                                    🗑️
+                                </button>
+                            </div>
+                            <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                                <div class="bg-white p-2 rounded text-center">PJ: ${equipo.played || 0}</div>
+                                <div class="bg-white p-2 rounded text-center">GF: ${equipo.gf || 0}</div>
+                                <div class="bg-white p-2 rounded text-center">GC: ${equipo.ga || 0}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Mostrar equipos D2
+                equiposD2.forEach(equipo => {
+                    html += `
+                        <div class="border border-orange-200 p-4 rounded-xl bg-orange-50">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-3">
+                                    <img src="${equipo.shield}" class="w-12 h-12 rounded-lg" 
+                                         onerror="this.src='https://via.placeholder.com/150'">
+                                    <div>
+                                        <p class="font-bold text-gray-800">${equipo.name}</p>
+                                        <span class="text-sm text-orange-600 font-semibold">
+                                            D2 • Pts: ${equipo.points || 0}
+                                        </span>
+                                        <p class="text-xs text-gray-500 mt-1">
+                                            ID: ${equipo.id}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button onclick="eliminarEquipo('${equipo.id}', 'D2')" 
+                                        class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
+                                    🗑️
+                                </button>
+                            </div>
+                            <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                                <div class="bg-white p-2 rounded text-center">PJ: ${equipo.played || 0}</div>
+                                <div class="bg-white p-2 rounded text-center">GF: ${equipo.gf || 0}</div>
+                                <div class="bg-white p-2 rounded text-center">GC: ${equipo.ga || 0}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
+                const container = document.getElementById('lista-equipos-admin');
+                container.innerHTML = '<p class="text-center text-red-500 col-span-2 py-8">Error cargando equipos. Verifica la conexión.</p>';
+            }
+        }
+        
+        async function eliminarEquipo(equipoId, division) {
+            if (!confirm(`¿Estás seguro de eliminar este equipo de ${division}?`)) return;
+            
+            try {
+                const key = 'teams_' + division.toLowerCase();
+                
+                // Cargar equipos actuales
+                const { data, error: fetchError } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', key)
+                    .single();
+                
+                if (fetchError) throw fetchError;
+                
+                const equipos = data.data || [];
+                const nuevosEquipos = equipos.filter(e => e.id !== equipoId);
+                
+                const { error: updateError } = await supabase
+                    .from('liga_data')
+                    .update({ 
+                        data: nuevosEquipos,
+                        updated_at: new Date().toISOString(),
+                        updated_by: usuarioActual?.id || 'admin'
+                    })
+                    .eq('id', key);
+                
+                if (updateError) throw updateError;
+                
+                // Actualizar variables locales
+                if (division === 'D1') {
+                    d1 = d1.filter(e => e.id !== equipoId);
+                } else {
+                    d2 = d2.filter(e => e.id !== equipoId);
+                }
+                
+                await cargarEquiposAdmin();
+                alert('✅ Equipo eliminado correctamente');
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error(error);
+            }
+        }
+        
+        function filtrarEquipos(filtro) {
+            const container = document.getElementById('lista-equipos-admin');
+            let html = '';
+            
+            if (filtro === 'D1') {
+                d1.forEach(equipo => {
+                    html += crearCardEquipo(equipo, 'D1');
+                });
+            } else if (filtro === 'D2') {
+                d2.forEach(equipo => {
+                    html += crearCardEquipo(equipo, 'D2');
+                });
+            } else {
+                d1.forEach(equipo => html += crearCardEquipo(equipo, 'D1'));
+                d2.forEach(equipo => html += crearCardEquipo(equipo, 'D2'));
+            }
+            
+            container.innerHTML = html || '<p class="text-center text-gray-500 col-span-2 py-8">No hay equipos con este filtro</p>';
+        }
+        
+        function crearCardEquipo(equipo, division) {
+            const color = division === 'D1' ? 'green' : 'orange';
+            return `
+                <div class="border border-${color}-200 p-4 rounded-xl bg-${color}-50">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <img src="${equipo.shield}" class="w-12 h-12 rounded-lg" 
+                                 onerror="this.src='https://via.placeholder.com/150'">
+                            <div>
+                                <p class="font-bold text-gray-800">${equipo.name}</p>
+                                <span class="text-sm text-${color}-600 font-semibold">
+                                    ${division} • Pts: ${equipo.points || 0}
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="eliminarEquipo('${equipo.id}', '${division}')" 
+                                class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
 </body>
 </html>
