@@ -14,16 +14,13 @@
 </head>
 <body class="bg-gray-100">
     
-    <!-- CONFIGURACIÓN -->
     <div id="config-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
             <h1 class="text-2xl font-black text-gray-800 mb-4">⚙️ Configuración Inicial</h1>
             <p class="text-sm text-gray-600 mb-4">Ingresa los datos de tu proyecto Supabase:</p>
             <input type="text" id="supabase-url" placeholder="Project URL" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-3">
             <input type="text" id="supabase-key" placeholder="anon public key" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4">
-            <button onclick="guardarConfig()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">
-                💾 Guardar y Continuar
-            </button>
+            <button onclick="guardarConfig()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">💾 Guardar y Continuar</button>
             <p class="text-xs text-gray-500 mt-3">Estos datos se guardarán en tu navegador localmente.</p>
         </div>
     </div>
@@ -34,15 +31,9 @@
             <div id="connection-status" class="mb-4 p-3 rounded-lg text-center">
                 <div class="loading"></div> Conectando con Supabase...
             </div>
-            <input type="password" id="pass" placeholder="Contraseña" 
-                class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4">
-            <button onclick="enter()"
-                class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">
-                Ingresar
-            </button>
-            <button onclick="mostrarConfig()" class="w-full mt-2 text-sm text-gray-600 hover:text-gray-800">
-                ⚙️ Cambiar configuración
-            </button>
+            <input type="password" id="pass" placeholder="Contraseña" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4">
+            <button onclick="enter()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">Ingresar</button>
+            <button onclick="mostrarConfig()" class="w-full mt-2 text-sm text-gray-600 hover:text-gray-800">⚙️ Cambiar configuración</button>
             <p id="err" class="text-red-500 text-sm mt-3 text-center hidden">Contraseña incorrecta</p>
         </div>
     </div>
@@ -67,7 +58,6 @@
                 <button onclick="showTab('copa')" id="tab-copa" class="px-6 py-3 rounded-lg font-bold">🏆 Copa</button>
             </div>
 
-            <!-- EQUIPOS -->
             <div id="content-equipos">
                 <div class="grid md:grid-cols-2 gap-6">
                     <div class="bg-white rounded-xl shadow-lg p-6">
@@ -87,7 +77,6 @@
                 </div>
             </div>
 
-            <!-- RESULTADOS -->
             <div id="content-resultados" style="display:none;">
                 <div class="bg-white rounded-xl shadow-lg p-6">
                     <h2 class="text-2xl font-black mb-4">⚽ Ingresar Resultados</h2>
@@ -99,7 +88,6 @@
                 </div>
             </div>
 
-            <!-- EDITAR -->
             <div id="content-editar" style="display:none;">
                 <div class="bg-white rounded-xl shadow-lg p-6">
                     <h2 class="text-2xl font-black mb-4">✏️ Editar Resultados</h2>
@@ -111,7 +99,6 @@
                 </div>
             </div>
 
-            <!-- FIXTURE -->
             <div id="content-fixture" style="display:none;">
                 <div class="bg-white rounded-xl shadow-lg p-6">
                     <h2 class="text-2xl font-black mb-4">📅 Fixture</h2>
@@ -119,12 +106,11 @@
                         <option value="d1">División 1</option>
                         <option value="d2">División 2</option>
                     </select>
-                    <input type="number" id="fechas" value="14" class="w-full px-4 py-2 border rounded-lg mb-4">
-                    <button onclick="generarFixture()" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg">🔄 Generar</button>
+                    <input type="number" id="fechas" value="14" placeholder="Número de fechas" class="w-full px-4 py-2 border rounded-lg mb-4">
+                    <button onclick="generarFixture()" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg">🔄 Generar Fixture</button>
                 </div>
             </div>
 
-            <!-- COPA -->
             <div id="content-copa" style="display:none;">
                 <div class="bg-white rounded-xl shadow-lg p-6">
                     <h2 class="text-2xl font-black mb-4">🏆 Copa Colombia</h2>
@@ -136,7 +122,7 @@
                     <button onclick="generarCopa()" class="w-full bg-yellow-600 text-white font-bold py-3 rounded-lg mb-6">🔄 Generar Bracket</button>
                     <div id="copa-results" style="display:none;">
                         <h3 class="text-xl font-bold mb-4">⚽ Resultados Copa</h3>
-                        <select id="copa-fase" onchange="cargarCopa()" class="w-full px-4 py-2 border rounded-lg mb-4">
+                        <select id="copa-fase" onchange="cargarCopaPartidos()" class="w-full px-4 py-2 border rounded-lg mb-4">
                             <option value="octavos">Octavos</option>
                             <option value="cuartos">Cuartos</option>
                             <option value="semifinales">Semifinales</option>
@@ -162,47 +148,10 @@
             const key = document.getElementById('supabase-key').value.trim();
             if (!url || !key) return alert('Completa todos los campos');
             
-            // Credenciales válidas (hash SHA-256)
-            const validUrlHash = 'a8f3e1c9b2d4f7e6a5c8b1d9f4e7a2c5b8d1e4f7a9c2b5d8e1f4a7c9b2d5e8f1';
-            const validKeyHash = 'b7e4d1f8c5a9b2e7d4f1a8c5b9e2d7f4a1c8b5e9d2f7a4c1b8e5d9f2a7c4b1e8';
-            
-            // Validar hash
-            const urlHash = await hashString(url);
-            const keyHash = await hashString(key);
-            
-            if (urlHash !== validUrlHash || keyHash !== validKeyHash) {
-                alert('❌ Credenciales incorrectas. Solo el administrador autorizado puede configurar este sistema.');
-                return;
-            }
-            
-            // Validar conexión a Supabase
-            try {
-                const testClient = window.supabase.createClient(url, key);
-                const { data, error } = await testClient.from('liga_data').select('id').limit(1);
-                
-                if (error) {
-                    alert('❌ Error de conexión con la base de datos.');
-                    return;
-                }
-                
-                // Credenciales válidas y conexión exitosa
-                localStorage.setItem('supabase_url', url);
-                localStorage.setItem('supabase_key', key);
-                document.getElementById('config-modal').style.display = 'none';
-                iniciarSupabase();
-            } catch(e) {
-                alert('❌ Error de conexión. Intenta nuevamente.');
-                console.error(e);
-            }
-        }
-        
-        // Función para generar hash SHA-256
-        async function hashString(str) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(str);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            localStorage.setItem('supabase_url', url);
+            localStorage.setItem('supabase_key', key);
+            document.getElementById('config-modal').style.display = 'none';
+            iniciarSupabase();
         }
 
         async function iniciarSupabase() {
@@ -231,7 +180,6 @@
                 const { error } = await supabase.from('liga_data').upsert({ id: key, data: data, updated_at: new Date() });
                 if (error) throw error;
                 document.getElementById('sync-status').textContent = '🟢 Sincronizado';
-                setTimeout(() => document.getElementById('sync-status').textContent = '🟢 Sincronizado', 2000);
             } catch(e) {
                 document.getElementById('sync-status').textContent = '🔴 Error';
                 console.error(e);
@@ -243,7 +191,6 @@
                 const { data, error } = await supabase.from('liga_data').select('data').eq('id', key).single();
                 return error ? null : data.data;
             } catch(e) {
-                console.error(e);
                 return null;
             }
         }
@@ -480,7 +427,8 @@
             const f5d2 = m2.filter(m => m.round === 5 && m.played).length > 0;
             if (!f5d1 && !f5d2) return alert('Completa Fecha 5');
 
-            await recalcular('d1'); await recalcular('d2');
+            await recalcular('d1'); 
+            await recalcular('d2');
             const top8d1 = [...d1].sort((a,b) => b.points - a.points || b.gd - a.gd).slice(0, 8);
             const top8d2 = [...d2].sort((a,b) => b.points - a.points || b.gd - a.gd).slice(0, 8);
             const s1 = [...top8d1].sort(() => Math.random() - 0.5);
@@ -494,5 +442,87 @@
             await saveDB('copa_bracket', copa);
             document.getElementById('copa-status').textContent = '✅ Bracket generado';
             document.getElementById('copa-results').style.display = 'block';
-            cargarCopa();
+            cargarCopaPartidos();
             alert('✅ Copa generada');
+        }
+
+        function cargarCopaPartidos() {
+            if (!copa) return;
+            const fase = document.getElementById('copa-fase').value;
+            const partidos = copa[fase];
+            const cont = document.getElementById('copa-partidos');
+            
+            if (!partidos || partidos.length === 0) {
+                cont.innerHTML = '<p class="text-center py-8 text-gray-500">No hay partidos en esta fase</p>';
+                return;
+            }
+
+            cont.innerHTML = partidos.map((m, i) => {
+                if (!m.team1 || !m.team2) return '';
+                return `
+                    <div class="bg-yellow-50 rounded-xl p-4 mb-4 border-2 border-yellow-300">
+                        <div class="flex items-center justify-center gap-4 flex-wrap">
+                            <span class="font-bold">${m.team1.name}</span>
+                            <input type="number" id="c1_${i}" min="0" value="${m.score1 || ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                            <span class="text-2xl">-</span>
+                            <input type="number" id="c2_${i}" min="0" value="${m.score2 || ''}" placeholder="0" class="w-16 text-center border-2 rounded p-2">
+                            <span class="font-bold">${m.team2.name}</span>
+                        </div>
+                        <button onclick="guardarCopa(${i})" class="w-full bg-yellow-600 text-white font-bold py-2 rounded-lg mt-3">💾 Guardar</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function guardarCopa(index) {
+            const fase = document.getElementById('copa-fase').value;
+            const s1 = parseInt(document.getElementById('c1_' + index).value);
+            const s2 = parseInt(document.getElementById('c2_' + index).value);
+            if (isNaN(s1) || isNaN(s2)) return alert('Ingresa resultados válidos');
+
+            copa[fase][index].score1 = s1;
+            copa[fase][index].score2 = s2;
+            copa[fase][index].played = true;
+
+            const ganador = s1 > s2 ? copa[fase][index].team1 : copa[fase][index].team2;
+
+            if (fase === 'octavos') {
+                const cuartoIndex = Math.floor(index / 2);
+                if (index % 2 === 0) copa.cuartos[cuartoIndex].team1 = ganador;
+                else copa.cuartos[cuartoIndex].team2 = ganador;
+            } else if (fase === 'cuartos') {
+                const semiIndex = Math.floor(index / 2);
+                if (index % 2 === 0) copa.semifinales[semiIndex].team1 = ganador;
+                else copa.semifinales[semiIndex].team2 = ganador;
+            } else if (fase === 'semifinales') {
+                if (index === 0) copa.final.team1 = ganador;
+                else copa.final.team2 = ganador;
+            }
+
+            await saveDB('copa_bracket', copa);
+            alert('✅ Resultado guardado');
+            cargarCopaPartidos();
+        }
+
+        function showTab(tab) {
+            ['equipos', 'resultados', 'editar', 'fixture', 'copa'].forEach(t => {
+                document.getElementById('content-' + t).style.display = 'none';
+                document.getElementById('tab-' + t).classList.remove('tab-active');
+            });
+            document.getElementById('content-' + tab).style.display = 'block';
+            document.getElementById('tab-' + tab).classList.add('tab-active');
+
+            if (tab === 'resultados') cargarPartidos();
+            if (tab === 'editar') cargarEditar();
+            if (tab === 'copa') {
+                if (copa) {
+                    document.getElementById('copa-results').style.display = 'block';
+                    cargarCopaPartidos();
+                }
+            }
+        }
+
+        window.onload = () => iniciarSupabase();
+    </script>
+</body>
+</html>
