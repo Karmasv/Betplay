@@ -6,331 +6,141 @@
     <title>Liga BetPlay DiMayor - Haxball</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
-        @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
-        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
         
         .animate-fade-in-up { animation: fadeInUp 0.6s ease-out; }
         .animate-pulse-custom { animation: pulse 2s infinite; }
-        .animate-float { animation: float 3s ease-in-out infinite; }
-        .shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); background-size: 1000px 100%; animation: shimmer 2s infinite; }
         .section-content { display: none; opacity: 0; }
         .section-content.active { display: block; animation: fadeInUp 0.6s ease-out forwards; }
-        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card-hover:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-        .nav-btn-active { background: white !important; color: #16a34a !important; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .gradient-bg { background: linear-gradient(-45deg, #fbbf24, #10b981, #3b82f6, #8b5cf6); background-size: 400% 400%; animation: gradientShift 15s ease infinite; }
-        .btn-shine { position: relative; overflow: hidden; }
-        .btn-shine::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.5s; }
-        .btn-shine:hover::before { left: 100%; }
-        .scale-hover { transition: transform 0.3s ease; }
-        .scale-hover:hover { transform: scale(1.05); }
         html { scroll-behavior: smooth; }
         
-        .bracket-champions {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
-            overflow-x: auto;
-            position: relative;
-            max-width: 100%;
-        }
-        .bracket-side { display: flex; gap: 1.5rem; }
-        .bracket-round { display: flex; flex-direction: column; justify-content: space-around; min-width: 180px; gap: 0.5rem; }
-        .bracket-round-title { text-align: center; font-weight: bold; font-size: 0.75rem; margin-bottom: 0.75rem; color: #1e40af; text-transform: uppercase; letter-spacing: 1px; padding: 0.4rem; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .bracket-match { background: white; border-radius: 8px; padding: 0.4rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s; border: 2px solid #e5e7eb; position: relative; }
-        .bracket-match:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.25); border-color: #3b82f6; }
-        .bracket-team { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem; border-radius: 6px; background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%); margin: 0.15rem 0; transition: all 0.2s; border: 1px solid #e5e7eb; }
-        .bracket-team:hover { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-color: #3b82f6; }
-        .bracket-team.winner { background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border: 2px solid #10b981; font-weight: bold; box-shadow: 0 0 8px rgba(16, 185, 129, 0.3); }
-        .bracket-team img { width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1)); }
-        .bracket-team-name { flex: 1; font-weight: 600; color: #1f2937; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .bracket-team.winner .bracket-team-name { color: #065f46; }
-        .bracket-score { font-weight: bold; font-size: 1rem; color: #1f2937; min-width: 24px; text-align: center; padding: 0.15rem 0.3rem; background: #f3f4f6; border-radius: 4px; }
-        .bracket-team.winner .bracket-score { background: #10b981; color: white; }
-        .bracket-final { display: flex; flex-direction: column; justify-center; min-width: 200px; }
-        .bracket-final .bracket-match { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 3px solid #f59e0b; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4); padding: 0.6rem; }
-        .bracket-final .bracket-round-title { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; font-size: 1rem; padding: 0.75rem; border: 2px solid #f59e0b; }
-        .bracket-final .bracket-team img { width: 28px; height: 28px; }
-        .bracket-final .bracket-team-name { font-size: 0.85rem; }
-        .bracket-final .bracket-score { font-size: 1.25rem; min-width: 32px; }
-        .bracket-match::after { content: ''; position: absolute; top: 50%; width: 20px; height: 2px; background: #cbd5e1; }
-        .bracket-side:first-child .bracket-match::after { right: -20px; }
-        .bracket-side:last-child .bracket-match::after { left: -20px; }
-        .bracket-final .bracket-match::after { display: none; }
-        
-        /* Login Discord */
-        .login-btn { background: #5865F2 !important; transition: all 0.3s; }
-        .login-btn:hover { background: #4752C4 !important; transform: scale(1.05); }
-        
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
-        
-        @media (max-width: 1400px) {
-            .bracket-round { min-width: 160px; gap: 0.4rem; }
-            .bracket-final { min-width: 180px; }
-            .bracket-side { gap: 1rem; }
-            .bracket-team-name { font-size: 0.65rem; }
-        }
-        
-        @media (max-width: 1200px) {
-            .bracket-round { min-width: 140px; }
-            .bracket-final { min-width: 160px; }
-            .bracket-team img { width: 18px; height: 18px; }
-            .bracket-team-name { font-size: 0.6rem; }
-            .bracket-score { font-size: 0.9rem; min-width: 20px; }
-        }
-        
-        @media (max-width: 768px) {
-            .bracket-champions { gap: 0.75rem; padding: 0.5rem; }
-            .bracket-side { gap: 0.75rem; }
-            .bracket-round { min-width: 120px; gap: 0.3rem; }
-            .bracket-final { min-width: 140px; }
-            .bracket-round-title { font-size: 0.65rem; padding: 0.3rem; }
-            .bracket-team { gap: 0.3rem; padding: 0.3rem; }
-            .bracket-team img { width: 16px; height: 16px; }
-            .bracket-team-name { font-size: 0.55rem; }
-            .bracket-score { font-size: 0.8rem; min-width: 18px; padding: 0.1rem 0.2rem; }
-            .bracket-match { padding: 0.3rem; }
-        }
+        /* Estilos para brackets (simplificados) */
+        .bracket-match { background: white; border-radius: 8px; padding: 0.5rem; margin: 0.5rem 0; }
+        .bracket-team { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 min-h-screen">
+<body class="bg-gray-50">
     
-    <!-- Modal Configuración -->
-    <div id="config-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" style="display:none;">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <h1 class="text-2xl font-black text-gray-800 mb-4">⚙️ Configuración</h1>
-            <p class="text-sm text-gray-600 mb-4">Ingresa los datos de Supabase:</p>
-            <input type="text" id="supabase-url" placeholder="Project URL" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-3">
-            <input type="text" id="supabase-key" placeholder="anon public key" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4">
-            <button onclick="guardarConfig()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">💾 Guardar</button>
-            <button onclick="cerrarConfig()" class="w-full mt-2 text-sm text-gray-600 hover:text-gray-800">Cancelar</button>
-        </div>
-    </div>
-
-    <!-- Modal Login -->
-    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" style="display:none;">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <h1 class="text-2xl font-black text-gray-800 mb-4 text-center">🔒 Acceso Admin</h1>
-            <div id="login-status" class="mb-4 p-3 rounded-lg text-center text-gray-600">
-                Inicia sesión con Discord para acceder al panel de administración
-            </div>
-            <button onclick="loginWithDiscord()" class="w-full login-btn text-white font-bold py-3 rounded-xl mb-3 flex items-center justify-center gap-3">
-                <i class="fab fa-discord"></i> Iniciar con Discord
-            </button>
-            <button onclick="cerrarLogin()" class="w-full mt-2 text-sm text-gray-600 hover:text-gray-800">Cancelar</button>
+    <!-- Modal de Configuración -->
+    <div id="config-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full">
+            <h2 class="text-xl font-bold mb-4">⚙️ Configurar Conexión</h2>
+            <input type="text" id="supabase-url" placeholder="URL de Supabase" class="w-full border p-2 rounded mb-3">
+            <input type="text" id="supabase-key" placeholder="Clave de Supabase" class="w-full border p-2 rounded mb-4">
+            <button onclick="guardarConfig()" class="w-full bg-green-600 text-white p-2 rounded">💾 Guardar</button>
         </div>
     </div>
 
     <!-- Navegación -->
-    <nav class="gradient-bg shadow-2xl sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex items-center justify-between h-20">
-                <div class="flex items-center gap-3 cursor-pointer scale-hover" onclick="showSection('home')">
-                    <div class="bg-white rounded-lg p-1.5 animate-float">
-                        <img src="logo-small.png" alt="Liga BetPlay" class="h-12 w-auto" onerror="this.src='https://via.placeholder.com/50x60?text=LOGO'"/>
-                    </div>
-                    <div class="hidden sm:block">
-                        <h1 class="text-white text-xl font-black">Liga BetPlay</h1>
-                        <p class="text-white text-xs opacity-90">Haxball 4v4</p>
-                    </div>
+    <nav class="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('home')">
+                <div class="bg-white rounded p-1">
+                    <div class="w-10 h-10 bg-yellow-400 rounded"></div>
                 </div>
-
-                <div class="hidden md:flex items-center gap-2">
-                    <button onclick="showSection('tabla')" id="btn-tabla" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>🏆</span><span class="hidden lg:inline">Tablas</span>
-                    </button>
-                    <button onclick="showSection('equipos')" id="btn-equipos" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>🏅</span><span class="hidden lg:inline">Equipos</span>
-                    </button>
-                    <button onclick="showSection('estadisticas')" id="btn-estadisticas" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>📊</span><span class="hidden lg:inline">Estadísticas</span>
-                    </button>
-                    <button onclick="showSection('copa-colombia')" id="btn-copa-colombia" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>🏆</span><span class="hidden lg:inline">Copa</span>
-                    </button>
-                    <button onclick="showSection('superliga')" id="btn-superliga" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>⭐</span><span class="hidden lg:inline">Superliga</span>
-                    </button>
-                    <button onclick="showSection('fichajes')" id="btn-fichajes" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>🔄</span><span class="hidden lg:inline">Fichajes</span>
-                    </button>
-                    <button onclick="showSection('fixture')" id="btn-fixture" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>📅</span><span class="hidden lg:inline">Fixture</span>
-                    </button>
-                    
-                    <button id="admin-btn" onclick="mostrarLogin()" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all" style="display:none;">
-                        <span>⚙️</span><span class="hidden lg:inline">Admin</span>
-                    </button>
-                    
-                    <button onclick="mostrarConfig()" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                        <span>🔧</span>
-                    </button>
+                <div>
+                    <h1 class="text-xl font-bold">Liga BetPlay Haxball</h1>
+                    <p class="text-sm opacity-80">Temporada 2025</p>
                 </div>
-
-                <button onclick="toggleMobileMenu()" class="md:hidden text-white p-2 scale-hover">
-                    <span id="menu-icon" class="text-3xl">☰</span>
-                </button>
             </div>
-
-            <div id="mobile-menu" class="hidden md:hidden pb-4 space-y-2">
-                <button onclick="showSection('tabla'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>🏆</span> Tablas
-                </button>
-                <button onclick="showSection('equipos'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>🏅</span> Equipos
-                </button>
-                <button onclick="showSection('estadisticas'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>📊</span> Estadísticas
-                </button>
-                <button onclick="showSection('copa-colombia'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>🏆</span> Copa
-                </button>
-                <button onclick="showSection('superliga'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>⭐</span> Superliga
-                </button>
-                <button onclick="showSection('fichajes'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>🔄</span> Fichajes
-                </button>
-                <button onclick="showSection('fixture'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>📅</span> Fixture
-                </button>
-                <button id="mobile-admin-btn" onclick="mostrarLogin(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all" style="display:none;">
-                    <span>⚙️</span> Admin
-                </button>
-                <button onclick="mostrarConfig(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
-                    <span>🔧</span> Configuración
-                </button>
+            
+            <div class="hidden md:flex gap-2">
+                <button onclick="showSection('home')" class="px-4 py-2 rounded hover:bg-white/20">🏠 Inicio</button>
+                <button onclick="showSection('tabla')" class="px-4 py-2 rounded hover:bg-white/20">🏆 Tablas</button>
+                <button onclick="showSection('equipos')" class="px-4 py-2 rounded hover:bg-white/20">👥 Equipos</button>
+                <button onclick="showSection('estadisticas')" class="px-4 py-2 rounded hover:bg-white/20">📊 Stats</button>
+                <button onclick="showSection('fichajes')" class="px-4 py-2 rounded hover:bg-white/20">🔄 Fichajes</button>
+                <button onclick="showSection('fixture')" class="px-4 py-2 rounded hover:bg-white/20">📅 Fixture</button>
+                <button onclick="abrirAdminPanel()" class="px-4 py-2 bg-white text-green-600 rounded font-bold">⚙️ Admin</button>
             </div>
+            
+            <button onclick="toggleMenu()" class="md:hidden text-2xl">☰</button>
+        </div>
+        
+        <!-- Menú móvil -->
+        <div id="mobile-menu" class="md:hidden hidden mt-4 space-y-2">
+            <button onclick="showSection('home'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">🏠 Inicio</button>
+            <button onclick="showSection('tabla'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">🏆 Tablas</button>
+            <button onclick="showSection('equipos'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">👥 Equipos</button>
+            <button onclick="showSection('estadisticas'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">📊 Stats</button>
+            <button onclick="showSection('fichajes'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">🔄 Fichajes</button>
+            <button onclick="showSection('fixture'); toggleMenu()" class="block w-full text-left p-2 rounded hover:bg-white/20">📅 Fixture</button>
+            <button onclick="abrirAdminPanel(); toggleMenu()" class="block w-full text-left p-2 bg-white text-green-600 rounded font-bold">⚙️ Admin</button>
         </div>
     </nav>
 
     <!-- Contenido Principal -->
-    <main class="max-w-7xl mx-auto p-4 md:p-8 mt-6">
+    <main class="max-w-7xl mx-auto p-4">
         
         <!-- Sección Home -->
         <div id="home-section" class="section-content active">
-            <div class="relative bg-gradient-to-r from-yellow-400 via-green-500 to-blue-600 rounded-3xl p-6 md:p-12 text-white overflow-hidden mb-8 card-hover">
-                <div class="absolute inset-0 bg-black opacity-20"></div>
-                <div class="absolute inset-0 shimmer"></div>
-                <div class="relative z-10 text-center">
-                    <div class="bg-white rounded-2xl p-4 md:p-6 inline-block mb-4 md:mb-6 shadow-2xl animate-pulse-custom">
-                        <img src="logo-grande.png" alt="Liga BetPlay DiMayor" class="h-20 md:h-32 w-auto mx-auto" onerror="this.src='https://via.placeholder.com/200x250?text=LOGO+LIGA'"/>
-                    </div>
-                    <h1 class="text-3xl md:text-5xl font-black mb-2 md:mb-4">Liga BetPlay DiMayor</h1>
-                    <p class="text-xl md:text-2xl font-semibold mb-1 md:mb-2">HAXBALL</p>
-                    <p class="text-base md:text-lg opacity-90">Temporada 2025-2026</p>
+            <div class="bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-xl p-8 mb-6">
+                <h1 class="text-4xl font-bold mb-2">Liga BetPlay DiMayor</h1>
+                <p class="text-xl">HAXBALL 4v4 - Temporada 2025</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <p class="text-gray-600">Equipos D1</p>
+                    <p class="text-3xl font-bold text-green-600" id="contador-d1">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <p class="text-gray-600">Equipos D2</p>
+                    <p class="text-3xl font-bold text-blue-600" id="contador-d2">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <p class="text-gray-600">Jugadores</p>
+                    <p class="text-3xl font-bold text-purple-600" id="contador-jugadores">0</p>
                 </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div class="bg-gradient-to-br from-green-500 to-green-700 rounded-2xl p-6 text-white shadow-xl card-hover">
-                    <p class="text-sm opacity-90">Equipos División 1</p>
-                    <p class="text-4xl font-bold" id="total-teams-d1">0</p>
-                </div>
-                <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl p-6 text-white shadow-xl card-hover">
-                    <p class="text-sm opacity-90">Equipos División 2</p>
-                    <p class="text-4xl font-bold" id="total-teams-d2">0</p>
-                </div>
-                <div class="bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-2xl p-6 text-white shadow-xl card-hover">
-                    <p class="text-sm opacity-90">Total Goles</p>
-                    <p class="text-4xl font-bold" id="total-goals">0</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <button onclick="showSection('tabla')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
-                    <div class="text-4xl mb-3 animate-float">🏆</div>
-                    <p class="font-bold text-sm text-gray-800 group-hover:text-white">Tablas</p>
-                </button>
-                <button onclick="showSection('equipos')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
-                    <div class="text-4xl mb-3 animate-float">🏅</div>
-                    <p class="font-bold text-sm text-gray-800 group-hover:text-white">Equipos</p>
-                </button>
-                <button onclick="showSection('estadisticas')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
-                    <div class="text-4xl mb-3 animate-float">📊</div>
-                    <p class="font-bold text-sm text-gray-800 group-hover:text-white">Estadísticas</p>
-                </button>
-                <button onclick="showSection('fichajes')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
-                    <div class="text-4xl mb-3 animate-float">🔄</div>
-                    <p class="font-bold text-sm text-gray-800 group-hover:text-white">Fichajes</p>
-                </button>
-            </div>
-
-            <div class="bg-white rounded-3xl p-8 shadow-xl card-hover">
-                <h2 class="text-3xl font-black mb-6 text-gray-800 flex items-center gap-3">
-                    <span class="text-yellow-500 animate-pulse-custom">🏅</span>
-                    Últimas Noticias
-                </h2>
-                <div id="news-container" class="space-y-4">
-                    <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-4 border-l-4 border-green-500 card-hover">
-                        <p class="font-bold text-gray-800">🎮 La Liga BetPlay DiMayor Haxball está por comenzar</p>
-                        <p class="text-sm text-gray-600 mt-1">¡Prepárate para la acción!</p>
-                    </div>
-                </div>
+            
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">🏆 Liga Activa</h2>
+                <p class="text-gray-600">La liga se gestiona completamente desde Discord con nuestro bot.</p>
+                <p class="text-gray-600 mt-2">Los equipos y jugadores se registran automáticamente cuando los DT usan los comandos.</p>
             </div>
         </div>
 
         <!-- Sección Tablas -->
         <div id="tabla-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl overflow-hidden card-hover mb-8">
-                <div class="bg-gradient-to-r from-green-600 to-blue-600 p-6 text-white">
-                    <h2 class="text-3xl font-black">🏆 Liga BetPlay DIMAYOR I</h2>
-                    <p class="opacity-90 mt-2">Temporada 2025-2026</p>
-                </div>
+            <div class="bg-white rounded-xl shadow p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 text-green-600">🏆 División 1</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-100">
                             <tr>
-                                <th class="p-4 text-left font-bold">Pos</th>
-                                <th class="p-4 text-left font-bold">Equipo</th>
-                                <th class="p-4 text-center font-bold">PJ</th>
-                                <th class="p-4 text-center font-bold">PG</th>
-                                <th class="p-4 text-center font-bold">PE</th>
-                                <th class="p-4 text-center font-bold">PP</th>
-                                <th class="p-4 text-center font-bold">GF</th>
-                                <th class="p-4 text-center font-bold">GC</th>
-                                <th class="p-4 text-center font-bold">DG</th>
-                                <th class="p-4 text-center font-bold text-green-600">Pts</th>
+                                <th class="p-3 text-left">Pos</th>
+                                <th class="p-3 text-left">Equipo</th>
+                                <th class="p-3 text-center">PJ</th>
+                                <th class="p-3 text-center">Pts</th>
+                                <th class="p-3 text-center">GF</th>
+                                <th class="p-3 text-center">GC</th>
+                                <th class="p-3 text-center">DG</th>
                             </tr>
                         </thead>
-                        <tbody id="standings-body-d1"></tbody>
+                        <tbody id="tabla-d1"></tbody>
                     </table>
                 </div>
             </div>
-
-            <div class="bg-white rounded-3xl shadow-xl overflow-hidden card-hover">
-                <div class="bg-gradient-to-r from-orange-600 to-red-600 p-6 text-white">
-                    <h2 class="text-3xl font-black">🥈 Liga BetPlay DIMAYOR II</h2>
-                    <p class="opacity-90 mt-2">Temporada 2025-2026</p>
-                </div>
+            
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4 text-orange-600">🥈 División 2</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-100">
                             <tr>
-                                <th class="p-4 text-left font-bold">Pos</th>
-                                <th class="p-4 text-left font-bold">Equipo</th>
-                                <th class="p-4 text-center font-bold">PJ</th>
-                                <th class="p-4 text-center font-bold">PG</th>
-                                <th class="p-4 text-center font-bold">PE</th>
-                                <th class="p-4 text-center font-bold">PP</th>
-                                <th class="p-4 text-center font-bold">GF</th>
-                                <th class="p-4 text-center font-bold">GC</th>
-                                <th class="p-4 text-center font-bold">DG</th>
-                                <th class="p-4 text-center font-bold text-orange-600">Pts</th>
+                                <th class="p-3 text-left">Pos</th>
+                                <th class="p-3 text-left">Equipo</th>
+                                <th class="p-3 text-center">PJ</th>
+                                <th class="p-3 text-center">Pts</th>
+                                <th class="p-3 text-center">GF</th>
+                                <th class="p-3 text-center">GC</th>
+                                <th class="p-3 text-center">DG</th>
                             </tr>
                         </thead>
-                        <tbody id="standings-body-d2"></tbody>
+                        <tbody id="tabla-d2"></tbody>
                     </table>
                 </div>
             </div>
@@ -338,325 +148,124 @@
 
         <!-- Sección Equipos -->
         <div id="equipos-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-black text-gray-800 mb-2">🏅 Todos los Equipos</h2>
-                    <p class="text-gray-600">Haz clic en un equipo para ver su perfil completo</p>
-                    
-                    <div class="flex justify-center gap-4 mt-6">
-                        <button onclick="filtrarEquipos('todos')" id="filtro-todos-equipos" class="px-4 py-2 bg-gray-800 text-white rounded-lg font-bold">Todos</button>
-                        <button onclick="filtrarEquipos('d1')" id="filtro-d1-equipos" class="px-4 py-2 bg-green-600 text-white rounded-lg font-bold">División 1</button>
-                        <button onclick="filtrarEquipos('d2')" id="filtro-d2-equipos" class="px-4 py-2 bg-orange-600 text-white rounded-lg font-bold">División 2</button>
-                    </div>
-                </div>
-                
-                <div id="equipos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Los equipos se cargarán aquí -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">👥 Todos los Equipos</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="lista-equipos">
+                    <!-- Los equipos se cargan aquí -->
                 </div>
             </div>
-        </div>
-
-        <!-- Sección Perfil Equipo -->
-        <div id="equipo-perfil-section" class="section-content">
-            <!-- Se cargará dinámicamente -->
-        </div>
-
-        <!-- Sección Perfil Jugador -->
-        <div id="jugador-perfil-section" class="section-content">
-            <!-- Se cargará dinámicamente -->
         </div>
 
         <!-- Sección Estadísticas -->
         <div id="estadisticas-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-black text-gray-800 mb-2">📊 Estadísticas de la Liga</h2>
-                    <p class="text-gray-600">Rankings y estadísticas individuales</p>
-                </div>
-                
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                    <!-- Goleadores -->
-                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-200">
-                        <h3 class="text-xl font-bold mb-4 text-green-700 flex items-center gap-2">
-                            <span class="text-2xl">⚽</span> Tabla de Goleadores
-                        </h3>
-                        <div id="goleadores-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
-                            <!-- Goleadores se cargarán aquí -->
-                        </div>
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">📊 Estadísticas</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-green-700 mb-2">⚽ Goleadores</h3>
+                        <div id="goleadores"></div>
                     </div>
-                    
-                    <!-- Asistencias -->
-                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-200">
-                        <h3 class="text-xl font-bold mb-4 text-blue-700 flex items-center gap-2">
-                            <span class="text-2xl">🎯</span> Tabla de Asistencias
-                        </h3>
-                        <div id="asistencias-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
-                            <!-- Asistentes se cargarán aquí -->
-                        </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-blue-700 mb-2">🎯 Asistentes</h3>
+                        <div id="asistentes"></div>
                     </div>
-                    
-                    <!-- Porterías a Cero -->
-                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-200">
-                        <h3 class="text-xl font-bold mb-4 text-purple-700 flex items-center gap-2">
-                            <span class="text-2xl">🛡️</span> Porterías a Cero
-                        </h3>
-                        <div id="porterias-cero-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
-                            <!-- Porteros se cargarán aquí -->
-                        </div>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-purple-700 mb-2">🛡️ Porteros</h3>
+                        <div id="porteros"></div>
                     </div>
                 </div>
-                
-                <!-- Estadísticas Adicionales -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-xl p-4 shadow border border-yellow-300">
-                        <p class="text-sm text-gray-600">Mejor Promedio G/A</p>
-                        <p class="text-lg font-bold text-yellow-600" id="mejor-promedio">-</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-red-300">
-                        <p class="text-sm text-gray-600">Más MVP's</p>
-                        <p class="text-lg font-bold text-red-600" id="mas-mvp">-</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-green-300">
-                        <p class="text-sm text-gray-600">Total Goles Liga</p>
-                        <p class="text-lg font-bold text-green-600" id="total-goles-liga">0</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-blue-300">
-                        <p class="text-sm text-gray-600">Total Partidos</p>
-                        <p class="text-lg font-bold text-blue-600" id="total-partidos">0</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sección Copa Colombia -->
-        <div id="copa-colombia-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-black text-gray-800 mb-2">🏆 Copa Colombia</h2>
-                    <p class="text-gray-600">8 equipos de División 1 vs 8 equipos de División 2</p>
-                    <p class="text-sm text-gray-500 mt-2">Enfrentamientos cruzados • Sistema de eliminación directa</p>
-                </div>
-                <div id="copa-bracket"></div>
-            </div>
-        </div>
-
-        <!-- Sección Superliga -->
-        <div id="superliga-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-black text-gray-800 mb-2">⭐ Superliga Colombiana</h2>
-                    <p class="text-gray-600">Campeones de Temporada 1 y Temporada 2</p>
-                </div>
-                <div id="superliga-bracket"></div>
             </div>
         </div>
 
         <!-- Sección Fichajes -->
         <div id="fichajes-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-black text-gray-800 mb-2">🔄 Fichajes en Vivo</h2>
-                    <p class="text-gray-600">Sigue los fichajes y desfichajes en tiempo real</p>
-                    <div class="flex justify-center gap-4 mt-4">
-                        <button onclick="filtrarFichajes('todos')" id="filtro-todos" class="px-4 py-2 bg-green-600 text-white rounded-lg font-bold">Todos</button>
-                        <button onclick="filtrarFichajes('pendiente')" id="filtro-pendiente" class="px-4 py-2 bg-yellow-600 text-white rounded-lg font-bold">Pendientes</button>
-                        <button onclick="filtrarFichajes('aceptado')" id="filtro-aceptado" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">Aceptados</button>
-                        <button onclick="filtrarFichajes('rechazado')" id="filtro-rechazado" class="px-4 py-2 bg-red-600 text-white rounded-lg font-bold">Rechazados</button>
-                    </div>
-                </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Fichajes -->
-                    <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-6 border-2 border-green-200">
-                        <h3 class="text-xl font-bold mb-4 text-green-700 flex items-center gap-2">
-                            <span class="text-2xl">📥</span> Últimos Fichajes
-                        </h3>
-                        <div id="fichajes-container" class="space-y-4 max-h-96 overflow-y-auto pr-2">
-                            <!-- Los fichajes se cargarán aquí -->
-                        </div>
-                        <div id="no-fichajes" class="text-center py-8 text-gray-500">
-                            <p>No hay fichajes recientes</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Desfichajes -->
-                    <div class="bg-gradient-to-br from-red-50 to-orange-50 rounded-2xl p-6 border-2 border-red-200">
-                        <h3 class="text-xl font-bold mb-4 text-red-700 flex items-center gap-2">
-                            <span class="text-2xl">📤</span> Últimos Desfichajes
-                        </h3>
-                        <div id="desfichajes-container" class="space-y-4 max-h-96 overflow-y-auto pr-2">
-                            <!-- Los desfichajes se cargarán aquí -->
-                        </div>
-                        <div id="no-desfichajes" class="text-center py-8 text-gray-500">
-                            <p>No hay desfichajes recientes</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Estadísticas -->
-                <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-xl p-4 shadow border border-green-300">
-                        <p class="text-sm text-gray-600">Fichajes Hoy</p>
-                        <p class="text-2xl font-bold text-green-600" id="fichajes-hoy">0</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-red-300">
-                        <p class="text-sm text-gray-600">Desfichajes Hoy</p>
-                        <p class="text-2xl font-bold text-red-600" id="desfichajes-hoy">0</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-blue-300">
-                        <p class="text-sm text-gray-600">Total Fichajes</p>
-                        <p class="text-2xl font-bold text-blue-600" id="total-fichajes">0</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 shadow border border-purple-300">
-                        <p class="text-sm text-gray-600">Tasa de Aceptación</p>
-                        <p class="text-2xl font-bold text-purple-600" id="tasa-aceptacion">0%</p>
-                    </div>
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">🔄 Fichajes en Vivo</h2>
+                <div class="space-y-4" id="lista-fichajes">
+                    <!-- Los fichajes se cargan aquí -->
                 </div>
             </div>
         </div>
 
         <!-- Sección Fixture -->
         <div id="fixture-section" class="section-content">
-            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
-                <h2 class="text-3xl font-black mb-6 text-gray-800">📅 Fixture de Partidos</h2>
-                <div class="mb-6 flex justify-center gap-4">
-                    <button onclick="loadFixture('d1')" id="fixture-btn-d1" class="px-6 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700">División 1</button>
-                    <button onclick="loadFixture('d2')" id="fixture-btn-d2" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400">División 2</button>
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">📅 Próximos Partidos</h2>
+                <div class="space-y-4" id="lista-fixture">
+                    <!-- El fixture se carga aquí -->
                 </div>
-                <div id="fixture-content"></div>
             </div>
         </div>
 
     </main>
 
-    <footer class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-8 mt-16">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-lg font-bold mb-2">Liga BetPlay DiMayor Haxball</p>
-            <p class="text-sm opacity-90">Temporada 2025-2026 • Todos los derechos reservados</p>
+    <footer class="bg-gray-800 text-white p-6 mt-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="font-bold">Liga BetPlay Haxball</p>
+            <p class="text-sm text-gray-400">Temporada 2025 • Gestión automatizada con Discord Bot</p>
         </div>
     </footer>
 
     <script>
-        // Variables globales
+        // ============ VARIABLES GLOBALES ============
         let supabase = null;
-        let d1 = [], d2 = [], m1 = [], m2 = [], copa = null, superliga = null;
-        let equiposDetallados = [], jugadoresDetallados = [], fichajes = [];
-        let currentUser = null, adminUsers = [];
-        let filtroEquipos = 'todos', filtroFichajes = 'todos', currentFixtureDiv = 'd1';
-        let supabaseRealtime = null;
-
-        // Configuración Discord OAuth2
-        const DISCORD_CLIENT_ID = '1256140589240094782';
-        const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
-        const DISCORD_SCOPES = 'identify';
-
-        // ============ FUNCIONES DE AUTENTICACIÓN ============
-        function loginWithDiscord() {
-            const authUrl = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&response_type=token&scope=${DISCORD_SCOPES}`;
-            window.location.href = authUrl;
-        }
-
-        function checkDiscordAuth() {
-            const hash = window.location.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const token = params.get('access_token');
+        let equipos = [];
+        let jugadores = [];
+        
+        // ============ FUNCIONES DE NAVEGACIÓN ============
+        function showSection(sectionId) {
+            console.log('Mostrando sección:', sectionId);
             
-            if (token) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-                
-                fetch('https://discord.com/api/users/@me', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                })
-                .then(response => response.json())
-                .then(userData => {
-                    currentUser = userData;
-                    checkAdminAccess(userData.id);
-                })
-                .catch(error => {
-                    console.error('Error obteniendo datos de Discord:', error);
-                    document.getElementById('login-status').innerHTML = '<span class="text-red-600">❌ Error de autenticación</span>';
-                });
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar la sección solicitada
+            const section = document.getElementById(sectionId + '-section');
+            if (section) {
+                section.classList.add('active');
+            }
+            
+            // Cargar datos si es necesario
+            if (sectionId === 'equipos') {
+                cargarEquipos();
+            } else if (sectionId === 'estadisticas') {
+                cargarEstadisticas();
+            } else if (sectionId === 'tabla') {
+                cargarTablas();
             }
         }
-
-        function checkAdminAccess(userId) {
-            if (adminUsers.includes(userId)) {
-                window.open('/admin_panel.html', '_blank');
-                cerrarLogin();
-                mostrarBotonesAdmin();
-            } else {
-                document.getElementById('login-status').innerHTML = `
-                    <span class="text-red-600">❌ No tienes acceso al panel admin</span>
-                    <p class="text-sm mt-1">Usuario ID: ${userId}</p>
-                `;
-            }
-        }
-
-        function mostrarBotonesAdmin() {
-            const adminBtn = document.getElementById('admin-btn');
-            const mobileAdminBtn = document.getElementById('mobile-admin-btn');
-            if (adminBtn) adminBtn.style.display = 'flex';
-            if (mobileAdminBtn) mobileAdminBtn.style.display = 'flex';
-        }
-
-        function ocultarBotonesAdmin() {
-            const adminBtn = document.getElementById('admin-btn');
-            const mobileAdminBtn = document.getElementById('mobile-admin-btn');
-            if (adminBtn) adminBtn.style.display = 'none';
-            if (mobileAdminBtn) mobileAdminBtn.style.display = 'none';
-        }
-
-        // ============ FUNCIONES DE UI ============
-        function mostrarConfig() {
-            document.getElementById('config-modal').style.display = 'flex';
-        }
-
-        function cerrarConfig() {
-            document.getElementById('config-modal').style.display = 'none';
-        }
-
-        function mostrarLogin() {
-            document.getElementById('login-modal').style.display = 'flex';
-        }
-
-        function cerrarLogin() {
-            document.getElementById('login-modal').style.display = 'none';
-        }
-
-        async function guardarConfig() {
-            const url = document.getElementById('supabase-url').value.trim();
-            const key = document.getElementById('supabase-key').value.trim();
-            if (!url || !key) return alert('Completa todos los campos');
-            
-            localStorage.setItem('supabase_url', url);
-            localStorage.setItem('supabase_key', key);
-            cerrarConfig();
-            await iniciarSupabase();
-            alert('✅ Configuración guardada');
-        }
-
-        function toggleMobileMenu() {
+        
+        function toggleMenu() {
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
         }
-
-        function showSection(section) {
-            ['home', 'tabla', 'equipos', 'equipo-perfil-section', 'jugador-perfil-section', 'estadisticas', 'copa-colombia', 'superliga', 'fichajes', 'fixture'].forEach(s => {
-                const element = document.getElementById(s + '-section');
-                if (element) element.classList.remove('active');
-                const btn = document.getElementById('btn-' + s);
-                if (btn) btn.classList.remove('nav-btn-active');
-            });
-            
-            const element = document.getElementById(section + '-section');
-            if (element) element.classList.add('active');
-            const btn = document.getElementById('btn-' + section);
-            if (btn) btn.classList.add('nav-btn-active');
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        function abrirAdminPanel() {
+            // Abrir el panel admin en nueva pestaña
+            window.open('/admin_panel.html', '_blank');
         }
-
-        // ============ FUNCIONES SUPABASE ============
+        
+        // ============ CONFIGURACIÓN SUPABASE ============
+        function mostrarConfig() {
+            document.getElementById('config-modal').classList.remove('hidden');
+            document.getElementById('config-modal').classList.add('flex');
+        }
+        
+        function guardarConfig() {
+            const url = document.getElementById('supabase-url').value;
+            const key = document.getElementById('supabase-key').value;
+            
+            if (url && key) {
+                localStorage.setItem('supabase_url', url);
+                localStorage.setItem('supabase_key', key);
+                document.getElementById('config-modal').classList.add('hidden');
+                iniciarSupabase();
+                alert('✅ Configuración guardada');
+            }
+        }
+        
         async function iniciarSupabase() {
             const url = localStorage.getItem('supabase_url');
             const key = localStorage.getItem('supabase_key');
@@ -665,877 +274,196 @@
                 mostrarConfig();
                 return;
             }
-
+            
             try {
                 supabase = window.supabase.createClient(url, key);
-                await cargarDatos();
-                checkDiscordAuth();
-            } catch(e) {
-                console.error('Error:', e);
-                alert('Error de conexión con Supabase');
+                await cargarDatosIniciales();
+            } catch (error) {
+                console.error('Error conectando a Supabase:', error);
+                alert('❌ Error de conexión');
             }
         }
-
-        async function loadDB(key) {
-            try {
-                const { data, error } = await supabase.from('liga_data').select('data').eq('id', key).single();
-                return error ? null : data?.data;
-            } catch(e) {
-                return null;
-            }
-        }
-
+        
         // ============ CARGAR DATOS ============
-        async function cargarDatos() {
-            d1 = await loadDB('teams_d1') || [];
-            d2 = await loadDB('teams_d2') || [];
-            m1 = await loadDB('matches_d1') || [];
-            m2 = await loadDB('matches_d2') || [];
-            copa = await loadDB('copa_bracket');
-            superliga = await loadDB('superliga_bracket');
-            adminUsers = await loadDB('admin_users') || [];
-            
-            await cargarEquiposDetallados();
-            await cargarFichajes();
-            
-            actualizarHome();
-            actualizarTablas();
-            actualizarCopa();
-            actualizarSuperliga();
-            loadFixture('d1');
-            suscribirFichajesRealtime();
-        }
-
-        // ============ EQUIPOS DETALLADOS ============
-        async function cargarEquiposDetallados() {
+        async function cargarDatosIniciales() {
             try {
-                const { data: equiposData, error: equiposError } = await supabase
-                    .from('equipos_detallados')
+                // Cargar equipos
+                const { data: equiposData, error: errorEquipos } = await supabase
+                    .from('equipos')
                     .select('*')
                     .order('puntos', { ascending: false });
-                    
-                if (equiposError) throw equiposError;
                 
-                const { data: jugadoresData, error: jugadoresError } = await supabase
-                    .from('jugadores_detallados')
+                equipos = equiposData || [];
+                
+                // Cargar jugadores
+                const { data: jugadoresData, error: errorJugadores } = await supabase
+                    .from('jugadores')
                     .select('*')
                     .order('goles', { ascending: false });
-                    
-                if (jugadoresError) throw jugadoresError;
                 
-                equiposDetallados = equiposData || [];
-                jugadoresDetallados = jugadoresData || [];
+                jugadores = jugadoresData || [];
                 
-                actualizarEquiposUI();
-                actualizarEstadisticasGlobales();
-            } catch (e) {
-                console.error('Error cargando equipos:', e);
+                // Actualizar contadores
+                actualizarContadores();
+                
+                // Cargar sección activa
+                cargarSeccionActiva();
+                
+            } catch (error) {
+                console.error('Error cargando datos:', error);
             }
         }
-
-        function actualizarEquiposUI() {
-            const container = document.getElementById('equipos-grid');
+        
+        function actualizarContadores() {
+            const d1 = equipos.filter(e => e.division === 'D1').length;
+            const d2 = equipos.filter(e => e.division === 'D2').length;
+            
+            document.getElementById('contador-d1').textContent = d1;
+            document.getElementById('contador-d2').textContent = d2;
+            document.getElementById('contador-jugadores').textContent = jugadores.length;
+        }
+        
+        function cargarSeccionActiva() {
+            const activeSection = document.querySelector('.section-content.active');
+            if (activeSection) {
+                const sectionId = activeSection.id.replace('-section', '');
+                if (sectionId === 'equipos') cargarEquipos();
+                if (sectionId === 'tabla') cargarTablas();
+                if (sectionId === 'estadisticas') cargarEstadisticas();
+            }
+        }
+        
+        // ============ CARGAR EQUIPOS ============
+        function cargarEquipos() {
+            const container = document.getElementById('lista-equipos');
             if (!container) return;
             
-            let equiposFiltrados = equiposDetallados;
-            if (filtroEquipos === 'd1') {
-                equiposFiltrados = equiposDetallados.filter(e => e.division === 'D1');
-            } else if (filtroEquipos === 'd2') {
-                equiposFiltrados = equiposDetallados.filter(e => e.division === 'D2');
-            }
-            
-            container.innerHTML = equiposFiltrados.map(equipo => crearCardEquipo(equipo)).join('');
-        }
-
-        function crearCardEquipo(equipo) {
-            const trofeos = Array.isArray(equipo.trofeos) ? equipo.trofeos : [];
-            const jugadores = Array.isArray(equipo.jugadores) ? equipo.jugadores : [];
-            
-            return `
-                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-gray-200 hover:border-${equipo.division === 'D1' ? 'green' : 'orange'}-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-                     onclick="mostrarPerfilEquipo('${equipo.equipo_id}')">
-                    <div class="relative h-32" style="background: linear-gradient(135deg, ${equipo.color_primario || '#3B82F6'} 0%, ${equipo.color_secundario || '#1E40AF'} 100%)">
-                        <div class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
-                            <span class="font-bold text-white">${equipo.division}</span>
+            container.innerHTML = equipos.map((equipo, index) => `
+                <div class="bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border-2" style="border-color: ${equipo.color_primario}">
+                            <img src="${equipo.escudo_url || 'https://via.placeholder.com/100'}" 
+                                 class="w-full h-full object-cover"
+                                 onerror="this.src='https://via.placeholder.com/100'">
                         </div>
-                        <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
-                            <img src="${equipo.escudo_url || 'https://via.placeholder.com/100x100?text=ESCUDO'}" 
-                                 class="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-white"
-                                 onerror="this.src='https://via.placeholder.com/100x100?text=ESCUDO'">
+                        <div>
+                            <h3 class="font-bold">${equipo.nombre}</h3>
+                            <span class="text-sm ${equipo.division === 'D1' ? 'text-green-600' : 'text-orange-600'} font-bold">
+                                ${equipo.division}
+                            </span>
                         </div>
                     </div>
-                    
-                    <div class="pt-12 pb-6 px-6 text-center">
-                        <h3 class="text-xl font-black text-gray-800 mb-1">${equipo.nombre}</h3>
-                        <p class="text-sm text-gray-600 mb-4">${equipo.nombre_completo || ''}</p>
-                        
-                        <div class="flex justify-center gap-4 mb-4">
-                            <div class="text-center">
-                                <p class="text-2xl font-bold ${equipo.division === 'D1' ? 'text-green-600' : 'text-orange-600'}">${equipo.puntos || 0}</p>
-                                <p class="text-xs text-gray-500">Puntos</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-gray-800">${jugadores.length}</p>
-                                <p class="text-xs text-gray-500">Jugadores</p>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-2xl font-bold text-yellow-600">${trofeos.length}</p>
-                                <p class="text-xs text-gray-500">Trofeos</p>
-                            </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="text-center">
+                            <p class="font-bold text-gray-800">${equipo.puntos || 0}</p>
+                            <p class="text-gray-600">Puntos</p>
                         </div>
-                        
-                        <div class="flex items-center justify-center gap-2">
-                            <div class="flex items-center gap-1">
-                                <span class="text-green-600">${equipo.partidos_ganados || 0}W</span>
-                                <span class="text-gray-400">•</span>
-                                <span class="text-gray-600">${equipo.partidos_empatados || 0}D</span>
-                                <span class="text-gray-400">•</span>
-                                <span class="text-red-600">${equipo.partidos_perdidos || 0}L</span>
-                            </div>
+                        <div class="text-center">
+                            <p class="font-bold text-gray-800">${equipo.partidos_jugados || 0}</p>
+                            <p class="text-gray-600">Partidos</p>
                         </div>
                     </div>
                 </div>
-            `;
+            `).join('');
         }
-
-        async function mostrarPerfilEquipo(equipoId) {
-            const equipo = equiposDetallados.find(e => e.equipo_id === equipoId);
-            if (!equipo) return;
+        
+        // ============ CARGAR TABLAS ============
+        function cargarTablas() {
+            // División 1
+            const tablaD1 = equipos
+                .filter(e => e.division === 'D1')
+                .sort((a, b) => b.puntos - a.puntos || b.diferencia_goles - a.diferencia_goles);
             
-            const jugadoresEquipo = jugadoresDetallados.filter(j => j.equipo_id === equipoId);
-            const trofeos = Array.isArray(equipo.trofeos) ? equipo.trofeos : [];
+            document.getElementById('tabla-d1').innerHTML = tablaD1.map((equipo, index) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3 font-bold">${index + 1}</td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2">
+                            <img src="${equipo.escudo_url || 'https://via.placeholder.com/30'}" 
+                                 class="w-6 h-6 rounded"
+                                 onerror="this.src='https://via.placeholder.com/30'">
+                            ${equipo.nombre}
+                        </div>
+                    </td>
+                    <td class="p-3 text-center">${equipo.partidos_jugados || 0}</td>
+                    <td class="p-3 text-center font-bold text-green-600">${equipo.puntos || 0}</td>
+                    <td class="p-3 text-center">${equipo.goles_favor || 0}</td>
+                    <td class="p-3 text-center">${equipo.goles_contra || 0}</td>
+                    <td class="p-3 text-center ${equipo.diferencia_goles >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${equipo.diferencia_goles >= 0 ? '+' : ''}${equipo.diferencia_goles || 0}
+                    </td>
+                </tr>
+            `).join('');
             
-            const perfilHTML = `
-                <div class="animate-fade-in-up">
-                    <div class="relative rounded-3xl overflow-hidden mb-8" style="background: linear-gradient(135deg, ${equipo.color_primario || '#3B82F6'} 0%, ${equipo.color_secundario || '#1E40AF'} 100%)">
-                        <div class="absolute inset-0 bg-black/20"></div>
-                        <div class="relative z-10 p-8 md:p-12 text-white">
-                            <div class="flex flex-col md:flex-row items-center gap-6">
-                                <img src="${equipo.escudo_url || 'https://via.placeholder.com/150x150?text=ESCUDO'}" 
-                                     class="w-32 h-32 md:w-40 md:h-40 rounded-full border-8 border-white/30 shadow-2xl"
-                                     onerror="this.src='https://via.placeholder.com/150x150?text=ESCUDO'">
-                                <div class="flex-1 text-center md:text-left">
-                                    <div class="inline-block bg-white/20 backdrop-blur-sm rounded-full px-4 py-1 mb-3">
-                                        <span class="font-bold">${equipo.division} • ${equipo.estadio || 'Estadio'}</span>
-                                    </div>
-                                    <h1 class="text-4xl md:text-5xl font-black mb-2">${equipo.nombre}</h1>
-                                    <p class="text-xl opacity-90 mb-4">${equipo.nombre_completo || ''}</p>
-                                    <p class="text-sm opacity-80">DT: ${equipo.dt_nombre || 'Por definir'}</p>
-                                </div>
-                                <button onclick="showSection('equipos')" class="bg-white text-gray-800 px-6 py-3 rounded-xl font-bold hover:bg-gray-100">
-                                    ← Volver
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-white rounded-2xl p-6 shadow border border-green-300 text-center">
-                            <p class="text-sm text-gray-600">Posición</p>
-                            <p class="text-3xl font-black text-green-600">#${equiposDetallados.findIndex(e => e.equipo_id === equipoId) + 1}</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-blue-300 text-center">
-                            <p class="text-sm text-gray-600">Puntos</p>
-                            <p class="text-3xl font-black text-blue-600">${equipo.puntos || 0}</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-purple-300 text-center">
-                            <p class="text-sm text-gray-600">Goleador</p>
-                            <p class="text-lg font-bold text-purple-600">
-                                ${jugadoresEquipo.length > 0 ? 
-                                    jugadoresEquipo.sort((a,b) => b.goles - a.goles)[0]?.nombre.split(' ')[0] || '-' 
-                                    : '-'}
-                            </p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-yellow-300 text-center">
-                            <p class="text-sm text-gray-600">Trofeos</p>
-                            <p class="text-3xl font-black text-yellow-600">${trofeos.length}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <div class="bg-white rounded-3xl shadow-xl p-8">
-                            <h2 class="text-2xl font-black mb-6 text-gray-800 flex items-center gap-3">
-                                <span class="text-blue-500">👥</span>
-                                Plantilla (${jugadoresEquipo.length} jugadores)
-                            </h2>
-                            <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
-                                ${jugadoresEquipo.length > 0 ? 
-                                    jugadoresEquipo.map(jugador => crearCardJugadorMini(jugador)).join('') 
-                                    : '<p class="text-center text-gray-500 py-8">No hay jugadores registrados</p>'}
-                            </div>
-                        </div>
-                        
-                        <div class="bg-white rounded-3xl shadow-xl p-8">
-                            <h2 class="text-2xl font-black mb-6 text-gray-800 flex items-center gap-3">
-                                <span class="text-yellow-500">🏆</span>
-                                Palmarés
-                            </h2>
-                            <div class="space-y-4">
-                                ${trofeos.length > 0 ? 
-                                    trofeos.map(trofeo => crearCardTrofeo(trofeo)).join('') 
-                                    : '<p class="text-center text-gray-500 py-8">Aún no hay trofeos</p>'}
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-white rounded-3xl shadow-xl p-8 mt-8">
-                        <h2 class="text-2xl font-black mb-6 text-gray-800">📊 Estadísticas del Equipo</h2>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            <div class="text-center p-4 bg-gray-50 rounded-xl">
-                                <p class="text-2xl font-bold text-gray-800">${equipo.partidos_jugados || 0}</p>
-                                <p class="text-sm text-gray-600">Partidos</p>
-                            </div>
-                            <div class="text-center p-4 bg-green-50 rounded-xl">
-                                <p class="text-2xl font-bold text-green-600">${equipo.goles_favor || 0}</p>
-                                <p class="text-sm text-gray-600">GF</p>
-                            </div>
-                            <div class="text-center p-4 bg-red-50 rounded-xl">
-                                <p class="text-2xl font-bold text-red-600">${equipo.goles_contra || 0}</p>
-                                <p class="text-sm text-gray-600">GC</p>
-                            </div>
-                            <div class="text-center p-4 bg-blue-50 rounded-xl">
-                                <p class="text-2xl font-bold ${(equipo.diferencia_goles || 0) >= 0 ? 'text-green-600' : 'text-red-600'}">
-                                    ${(equipo.diferencia_goles || 0) >= 0 ? '+' : ''}${equipo.diferencia_goles || 0}
-                                </p>
-                                <p class="text-sm text-gray-600">DG</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            // División 2
+            const tablaD2 = equipos
+                .filter(e => e.division === 'D2')
+                .sort((a, b) => b.puntos - a.puntos || b.diferencia_goles - a.diferencia_goles);
             
-            const perfilSection = document.getElementById('equipo-perfil-section');
-            perfilSection.innerHTML = perfilHTML;
-            showSection('equipo-perfil-section');
+            document.getElementById('tabla-d2').innerHTML = tablaD2.map((equipo, index) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3 font-bold">${index + 1}</td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2">
+                            <img src="${equipo.escudo_url || 'https://via.placeholder.com/30'}" 
+                                 class="w-6 h-6 rounded"
+                                 onerror="this.src='https://via.placeholder.com/30'">
+                            ${equipo.nombre}
+                        </div>
+                    </td>
+                    <td class="p-3 text-center">${equipo.partidos_jugados || 0}</td>
+                    <td class="p-3 text-center font-bold text-orange-600">${equipo.puntos || 0}</td>
+                    <td class="p-3 text-center">${equipo.goles_favor || 0}</td>
+                    <td class="p-3 text-center">${equipo.goles_contra || 0}</td>
+                    <td class="p-3 text-center ${equipo.diferencia_goles >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${equipo.diferencia_goles >= 0 ? '+' : ''}${equipo.diferencia_goles || 0}
+                    </td>
+                </tr>
+            `).join('');
         }
-
-        function crearCardJugadorMini(jugador) {
-            return `
-                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer transition-colors"
-                     onclick="mostrarPerfilJugador('${jugador.jugador_id}')">
-                    <div class="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                        ${jugador.avatar_url ? 
-                            `<img src="${jugador.avatar_url}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/100'">` 
-                            : `<span class="text-2xl">👤</span>`}
-                    </div>
-                    <div class="flex-1">
-                        <p class="font-bold text-gray-800">${jugador.nombre}</p>
-                        <div class="flex items-center gap-3 text-xs text-gray-600">
-                            <span>#${jugador.numero || '?'}</span>
-                            <span>•</span>
-                            <span>${jugador.posicion}</span>
-                            <span>•</span>
-                            <span class="font-bold text-green-600">${jugador.goles || 0}G</span>
-                            <span class="font-bold text-blue-600">${jugador.asistencias || 0}A</span>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-sm font-bold ${jugador.rating >= 7.5 ? 'text-green-600' : jugador.rating >= 6 ? 'text-yellow-600' : 'text-red-600'}">
-                            ${jugador.rating?.toFixed(1) || '5.0'}
-                        </span>
-                    </div>
-                </div>
-            `;
-        }
-
-        async function mostrarPerfilJugador(jugadorId) {
-            const jugador = jugadoresDetallados.find(j => j.jugador_id === jugadorId);
-            if (!jugador) return;
-            
-            const equipo = equiposDetallados.find(e => e.equipo_id === jugador.equipo_id);
-            
-            const perfilHTML = `
-                <div class="animate-fade-in-up">
-                    <div class="relative rounded-3xl overflow-hidden mb-8 bg-gradient-to-r from-blue-600 to-purple-600">
-                        <div class="absolute inset-0 bg-black/20"></div>
-                        <div class="relative z-10 p-8 md:p-12 text-white">
-                            <button onclick="mostrarPerfilEquipo('${jugador.equipo_id}')" class="mb-6 text-white/80 hover:text-white">
-                                ← Volver al equipo
-                            </button>
-                            <div class="flex flex-col md:flex-row items-center gap-6">
-                                <div class="w-40 h-40 rounded-full border-8 border-white/30 bg-white/10 flex items-center justify-center overflow-hidden">
-                                    ${jugador.avatar_url ? 
-                                        `<img src="${jugador.avatar_url}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200'">` 
-                                        : `<span class="text-6xl">👤</span>`}
-                                </div>
-                                <div class="flex-1 text-center md:text-left">
-                                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1 mb-3">
-                                        <span class="font-bold">#${jugador.numero || '?'}</span>
-                                        <span>•</span>
-                                        <span>${jugador.posicion || 'Jugador'}</span>
-                                    </div>
-                                    <h1 class="text-4xl md:text-5xl font-black mb-2">${jugador.nombre}</h1>
-                                    <p class="text-xl opacity-90 mb-4">${jugador.apodo ? `"${jugador.apodo}"` : ''}</p>
-                                    <div class="flex items-center gap-4">
-                                        <div class="flex items-center gap-2">
-                                            <img src="${equipo?.escudo_url || 'https://via.placeholder.com/30'}" 
-                                                 class="w-8 h-8 rounded-full"
-                                                 onerror="this.src='https://via.placeholder.com/30'">
-                                            <span>${equipo?.nombre || 'Sin equipo'}</span>
-                                        </div>
-                                        <span class="opacity-60">•</span>
-                                        <span>${jugador.nacionalidad || 'Colombia'}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-white rounded-2xl p-6 shadow border border-green-300 text-center">
-                            <p class="text-sm text-gray-600">Goles</p>
-                            <p class="text-3xl font-black text-green-600">${jugador.goles || 0}</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-blue-300 text-center">
-                            <p class="text-sm text-gray-600">Asistencias</p>
-                            <p class="text-3xl font-black text-blue-600">${jugador.asistencias || 0}</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-purple-300 text-center">
-                            <p class="text-sm text-gray-600">Partidos</p>
-                            <p class="text-3xl font-black text-purple-600">${jugador.partidos_jugados || 0}</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-6 shadow border border-yellow-300 text-center">
-                            <p class="text-sm text-gray-600">Rating</p>
-                            <p class="text-3xl font-black text-yellow-600">${jugador.rating?.toFixed(1) || '5.0'}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <div class="bg-white rounded-3xl shadow-xl p-8">
-                            <h2 class="text-2xl font-black mb-6 text-gray-800">📈 Estadísticas</h2>
-                            <div class="space-y-4">
-                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-gray-700">Goles por partido</span>
-                                    <span class="font-bold text-gray-800">
-                                        ${jugador.partidos_jugados > 0 ? (jugador.goles / jugador.partidos_jugados).toFixed(2) : '0.00'}
-                                    </span>
-                                </div>
-                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-gray-700">Asistencias por partido</span>
-                                    <span class="font-bold text-gray-800">
-                                        ${jugador.partidos_jugados > 0 ? (jugador.asistencias / jugador.partidos_jugados).toFixed(2) : '0.00'}
-                                    </span>
-                                </div>
-                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-gray-700">Atajadas</span>
-                                    <span class="font-bold text-blue-600">${jugador.atajadas || 0}</span>
-                                </div>
-                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-gray-700">Porterías a cero</span>
-                                    <span class="font-bold text-purple-600">${jugador.porterias_cero || 0}</span>
-                                </div>
-                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-gray-700">MVP's</span>
-                                    <span class="font-bold text-yellow-600">${jugador.mvp_count || 0}</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-white rounded-3xl shadow-xl p-8">
-                            <h2 class="text-2xl font-black mb-6 text-gray-800">📋 Información</h2>
-                            <div class="space-y-4">
-                                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-red-500 text-xl">🟨</span>
-                                    <div class="flex-1">
-                                        <p class="font-medium text-gray-700">Tarjetas amarillas</p>
-                                    </div>
-                                    <span class="font-bold text-yellow-600">${jugador.amarillas || 0}</span>
-                                </div>
-                                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                    <span class="text-red-500 text-xl">🟥</span>
-                                    <div class="flex-1">
-                                        <p class="font-medium text-gray-700">Tarjetas rojas</p>
-                                    </div>
-                                    <span class="font-bold text-red-600">${jugador.rojas || 0}</span>
-                                </div>
-                                <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                                    <p class="text-sm text-blue-800">
-                                        <span class="font-bold">Equipo:</span> ${equipo?.nombre || 'Sin equipo'}
-                                    </p>
-                                    <p class="text-sm text-blue-800 mt-1">
-                                        <span class="font-bold">División:</span> ${equipo?.division || 'N/A'}
-                                    </p>
-                                    <p class="text-sm text-blue-800 mt-1">
-                                        <span class="font-bold">Posición:</span> ${jugador.posicion || 'Jugador'}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            const perfilSection = document.getElementById('jugador-perfil-section');
-            perfilSection.innerHTML = perfilHTML;
-            showSection('jugador-perfil-section');
-        }
-
-        function crearCardTrofeo(trofeo) {
-            return `
-                <div class="flex items-center gap-4 p-4 bg-gradient-to-r from-yellow-50 to-amber-50 rounded-xl border border-yellow-200">
-                    <div class="text-3xl">
-                        ${trofeo.posicion === 'Campeón' ? '🏆' : 
-                          trofeo.posicion === 'Subcampeón' ? '🥈' : 
-                          trofeo.posicion === 'Semifinalista' ? '🥉' : '🎖️'}
-                    </div>
-                    <div class="flex-1">
-                        <p class="font-bold text-gray-800">${trofeo.torneo}</p>
-                        <p class="text-sm text-gray-600">${trofeo.temporada} • ${trofeo.posicion}</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function filtrarEquipos(filtro) {
-            filtroEquipos = filtro;
-            
-            ['todos', 'd1', 'd2'].forEach(f => {
-                const btn = document.getElementById(`filtro-${f}-equipos`);
-                if (btn) {
-                    btn.className = `px-4 py-2 ${f === filtro ? 'bg-gray-800' : f === 'todos' ? 'bg-gray-600' : f === 'd1' ? 'bg-green-600' : 'bg-orange-600'} text-white rounded-lg font-bold`;
-                }
-            });
-            
-            actualizarEquiposUI();
-        }
-
-        // ============ ESTADÍSTICAS GLOBALES ============
-        function actualizarEstadisticasGlobales() {
-            if (!jugadoresDetallados.length) return;
-            
-            // Goleadores (top 10)
-            const goleadores = [...jugadoresDetallados]
+        
+        // ============ CARGAR ESTADÍSTICAS ============
+        function cargarEstadisticas() {
+            // Goleadores (top 5)
+            const goleadores = [...jugadores]
                 .sort((a, b) => b.goles - a.goles)
-                .slice(0, 10);
+                .slice(0, 5);
             
-            document.getElementById('goleadores-list').innerHTML = goleadores
-                .map((jugador, index) => `
-                    <div class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-green-300 cursor-pointer"
-                         onclick="mostrarPerfilJugador('${jugador.jugador_id}')">
-                        <span class="w-6 h-6 flex items-center justify-center bg-green-100 text-green-800 rounded-full text-sm font-bold">
-                            ${index + 1}
-                        </span>
-                        <div class="flex-1">
-                            <p class="font-medium text-gray-800">${jugador.nombre.split(' ')[0]}</p>
-                            <p class="text-xs text-gray-500">${jugador.equipo_nombre || 'Sin equipo'}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-black text-green-600 text-lg">${jugador.goles || 0}</p>
-                            <p class="text-xs text-gray-500">goles</p>
-                        </div>
-                    </div>
-                `).join('');
+            document.getElementById('goleadores').innerHTML = goleadores.map(jugador => `
+                <div class="flex justify-between items-center py-1">
+                    <span>${jugador.nombre}</span>
+                    <span class="font-bold text-green-600">${jugador.goles || 0}</span>
+                </div>
+            `).join('');
             
-            // Asistencias (top 10)
-            const asistentes = [...jugadoresDetallados]
+            // Asistentes (top 5)
+            const asistentes = [...jugadores]
                 .sort((a, b) => b.asistencias - a.asistencias)
-                .slice(0, 10);
+                .slice(0, 5);
             
-            document.getElementById('asistencias-list').innerHTML = asistentes
-                .map((jugador, index) => `
-                    <div class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer"
-                         onclick="mostrarPerfilJugador('${jugador.jugador_id}')">
-                        <span class="w-6 h-6 flex items-center justify-center bg-blue-100 text-blue-800 rounded-full text-sm font-bold">
-                            ${index + 1}
-                        </span>
-                        <div class="flex-1">
-                            <p class="font-medium text-gray-800">${jugador.nombre.split(' ')[0]}</p>
-                            <p class="text-xs text-gray-500">${jugador.equipo_nombre || 'Sin equipo'}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-black text-blue-600 text-lg">${jugador.asistencias || 0}</p>
-                            <p class="text-xs text-gray-500">asist.</p>
-                        </div>
-                    </div>
-                `).join('');
+            document.getElementById('asistentes').innerHTML = asistentes.map(jugador => `
+                <div class="flex justify-between items-center py-1">
+                    <span>${jugador.nombre}</span>
+                    <span class="font-bold text-blue-600">${jugador.asistencias || 0}</span>
+                </div>
+            `).join('');
             
-            // Porterías a cero (top 10)
-            const porteros = [...jugadoresDetallados]
-                .filter(j => j.posicion === 'Portero' || j.atajadas > 0)
+            // Porteros con más porterías a cero (top 5)
+            const porteros = [...jugadores]
+                .filter(j => j.posicion === 'Portero')
                 .sort((a, b) => b.porterias_cero - a.porterias_cero)
-                .slice(0, 10);
+                .slice(0, 5);
             
-            document.getElementById('porterias-cero-list').innerHTML = porteros.length > 0 ? 
-                porteros.map((jugador, index) => `
-                    <div class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-purple-300 cursor-pointer"
-                         onclick="mostrarPerfilJugador('${jugador.jugador_id}')">
-                        <span class="w-6 h-6 flex items-center justify-center bg-purple-100 text-purple-800 rounded-full text-sm font-bold">
-                            ${index + 1}
-                        </span>
-                        <div class="flex-1">
-                            <p class="font-medium text-gray-800">${jugador.nombre.split(' ')[0]}</p>
-                            <p class="text-xs text-gray-500">${jugador.equipo_nombre || 'Sin equipo'}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-black text-purple-600 text-lg">${jugador.porterias_cero || 0}</p>
-                            <p class="text-xs text-gray-500">cero</p>
-                        </div>
-                    </div>
-                `).join('') : '<p class="text-center text-gray-500 py-4">No hay datos de porteros</p>';
-            
-            // Estadísticas globales
-            const totalGoles = jugadoresDetallados.reduce((sum, j) => sum + (j.goles || 0), 0);
-            const totalPartidos = equiposDetallados.reduce((sum, e) => sum + (e.partidos_jugados || 0), 0) / 2;
-            
-            document.getElementById('total-goles-liga').textContent = totalGoles;
-            document.getElementById('total-partidos').textContent = Math.floor(totalPartidos);
-            
-            // Mejor promedio G/A
-            const jugadorConPromedio = [...jugadoresDetallados]
-                .filter(j => j.partidos_jugados >= 3)
-                .sort((a, b) => {
-                    const promedioA = ((a.goles || 0) + (a.asistencias || 0)) / a.partidos_jugados;
-                    const promedioB = ((b.goles || 0) + (b.asistencias || 0)) / b.partidos_jugados;
-                    return promedioB - promedioA;
-                })[0];
-            
-            if (jugadorConPromedio) {
-                const promedio = ((jugadorConPromedio.goles || 0) + (jugadorConPromedio.asistencias || 0)) / jugadorConPromedio.partidos_jugados;
-                document.getElementById('mejor-promedio').textContent = `${jugadorConPromedio.nombre.split(' ')[0]} (${promedio.toFixed(2)})`;
-            }
-            
-            // Más MVP's
-            const jugadorMasMVP = [...jugadoresDetallados]
-                .sort((a, b) => (b.mvp_count || 0) - (a.mvp_count || 0))[0];
-            
-            if (jugadorMasMVP && jugadorMasMVP.mvp_count > 0) {
-                document.getElementById('mas-mvp').textContent = `${jugadorMasMVP.nombre.split(' ')[0]} (${jugadorMasMVP.mvp_count})`;
-            }
-        }
-
-        // ============ FICHAJES EN VIVO ============
-        function suscribirFichajesRealtime() {
-            if (!supabase) return;
-            
-            supabaseRealtime = supabase
-                .channel('fichajes-live')
-                .on('postgres_changes', 
-                    { 
-                        event: '*', 
-                        schema: 'public', 
-                        table: 'fichajes_live' 
-                    }, 
-                    (payload) => {
-                        console.log('Cambio en fichajes:', payload);
-                        cargarFichajes();
-                    }
-                )
-                .subscribe();
-        }
-
-        async function cargarFichajes() {
-            try {
-                const { data, error } = await supabase
-                    .from('fichajes_live')
-                    .select('*')
-                    .order('timestamp', { ascending: false })
-                    .limit(50);
-                    
-                if (error) throw error;
-                
-                fichajes = data || [];
-                actualizarFichajesUI();
-                actualizarEstadisticasFichajes();
-            } catch (e) {
-                console.error('Error cargando fichajes:', e);
-            }
-        }
-
-        function actualizarFichajesUI() {
-            const fichajesContainer = document.getElementById('fichajes-container');
-            const desfichajesContainer = document.getElementById('desfichajes-container');
-            const noFichajes = document.getElementById('no-fichajes');
-            const noDesfichajes = document.getElementById('no-desfichajes');
-            
-            let fichajesFiltrados = fichajes;
-            if (filtroFichajes !== 'todos') {
-                fichajesFiltrados = fichajes.filter(f => f.estado === filtroFichajes);
-            }
-            
-            const fichajesList = fichajesFiltrados.filter(f => f.tipo === 'fichaje');
-            const desfichajesList = fichajesFiltrados.filter(f => f.tipo === 'desfichaje');
-            
-            noFichajes.style.display = fichajesList.length > 0 ? 'none' : 'block';
-            noDesfichajes.style.display = desfichajesList.length > 0 ? 'none' : 'block';
-            
-            fichajesContainer.innerHTML = fichajesList.map(f => crearCardFichaje(f)).join('');
-            desfichajesContainer.innerHTML = desfichajesList.map(f => crearCardFichaje(f)).join('');
-        }
-
-        function crearCardFichaje(fichaje) {
-            const fecha = new Date(fichaje.timestamp);
-            const hora = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-            const fechaStr = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
-            
-            let colorEstado = 'gray';
-            let iconoEstado = '⏳';
-            if (fichaje.estado === 'aceptado') {
-                colorEstado = 'green';
-                iconoEstado = '✅';
-            } else if (fichaje.estado === 'rechazado') {
-                colorEstado = 'red';
-                iconoEstado = '❌';
-            }
-            
-            return `
-                <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:border-${colorEstado}-300 transition-all duration-300">
-                    <div class="flex items-start justify-between">
-                        <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="text-lg">${fichaje.tipo === 'fichaje' ? '📥' : '📤'}</span>
-                                <span class="font-bold ${fichaje.tipo === 'fichaje' ? 'text-green-700' : 'text-red-700'}">
-                                    ${fichaje.tipo === 'fichaje' ? 'FICHAJE' : 'DESFICHAJE'}
-                                </span>
-                                <span class="text-xs px-2 py-1 rounded-full bg-${colorEstado}-100 text-${colorEstado}-800">
-                                    ${iconoEstado} ${fichaje.estado}
-                                </span>
-                            </div>
-                            
-                            <div class="mb-2">
-                                <p class="text-sm text-gray-600">Jugador</p>
-                                <p class="font-semibold">${fichaje.jugador_nombre}</p>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <p class="text-sm text-gray-600">Equipo</p>
-                                <p class="font-semibold">${fichaje.equipo_nombre}</p>
-                            </div>
-                            
-                            <div class="flex items-center justify-between text-xs text-gray-500">
-                                <span>${fechaStr} ${hora}</span>
-                                ${fichaje.estado === 'pendiente' ? '<span class="animate-pulse">Esperando respuesta...</span>' : ''}
-                            </div>
-                        </div>
-                    </div>
+            document.getElementById('porteros').innerHTML = porteros.map(jugador => `
+                <div class="flex justify-between items-center py-1">
+                    <span>${jugador.nombre}</span>
+                    <span class="font-bold text-purple-600">${jugador.porterias_cero || 0}</span>
                 </div>
-            `;
+            `).join('');
         }
-
-        function actualizarEstadisticasFichajes() {
-            if (!fichajes.length) {
-                document.getElementById('fichajes-hoy').textContent = '0';
-                document.getElementById('desfichajes-hoy').textContent = '0';
-                document.getElementById('total-fichajes').textContent = '0';
-                document.getElementById('tasa-aceptacion').textContent = '0%';
-                return;
-            }
-            
-            const hoy = new Date().toDateString();
-            const fichajesHoy = fichajes.filter(f => 
-                new Date(f.timestamp).toDateString() === hoy && f.tipo === 'fichaje'
-            ).length;
-            
-            const desfichajesHoy = fichajes.filter(f => 
-                new Date(f.timestamp).toDateString() === hoy && f.tipo === 'desfichaje'
-            ).length;
-            
-            const totalFichajes = fichajes.filter(f => f.tipo === 'fichaje').length;
-            const fichajesAceptados = fichajes.filter(f => 
-                f.tipo === 'fichaje' && f.estado === 'aceptado'
-            ).length;
-            
-            const tasaAceptacion = totalFichajes > 0 
-                ? Math.round((fichajesAceptados / totalFichajes) * 100) 
-                : 0;
-            
-            document.getElementById('fichajes-hoy').textContent = fichajesHoy;
-            document.getElementById('desfichajes-hoy').textContent = desfichajesHoy;
-            document.getElementById('total-fichajes').textContent = totalFichajes;
-            document.getElementById('tasa-aceptacion').textContent = `${tasaAceptacion}%`;
-        }
-
-        function filtrarFichajes(filtro) {
-            filtroFichajes = filtro;
-            
-            ['todos', 'pendiente', 'aceptado', 'rechazado'].forEach(f => {
-                const btn = document.getElementById(`filtro-${f}`);
-                if (btn) {
-                    btn.className = `px-4 py-2 ${f === filtro ? 'bg-gray-800' : f === 'todos' ? 'bg-green-600' : f === 'pendiente' ? 'bg-yellow-600' : f === 'aceptado' ? 'bg-blue-600' : 'bg-red-600'} text-white rounded-lg font-bold`;
-                }
-            });
-            
-            actualizarFichajesUI();
-        }
-
-        // ============ FUNCIONES EXISTENTES ============
-        function actualizarHome() {
-            document.getElementById('total-teams-d1').textContent = d1.length;
-            document.getElementById('total-teams-d2').textContent = d2.length;
-            const totalGoles = [...m1, ...m2].filter(m => m.played).reduce((sum, m) => sum + (m.homeScore || 0) + (m.awayScore || 0), 0);
-            document.getElementById('total-goals').textContent = totalGoles;
-        }
-
-        function actualizarTablas() {
-            ['d1', 'd2'].forEach(div => {
-                const teams = div === 'd1' ? [...d1] : [...d2];
-                teams.sort((a,b) => b.points - a.points || b.gd - a.gd || b.gf - a.gf);
-                
-                const tbody = document.getElementById('standings-body-' + div);
-                tbody.innerHTML = teams.map((t, i) => `
-                    <tr class="border-b hover:bg-gray-50 transition-colors">
-                        <td class="p-4 font-bold">${i + 1}</td>
-                        <td class="p-4">
-                            <div class="flex items-center gap-3">
-                                <img src="${t.shield}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100'">
-                                <span class="font-semibold">${t.name}</span>
-                            </div>
-                        </td>
-                        <td class="p-4 text-center">${t.played}</td>
-                        <td class="p-4 text-center">${t.won}</td>
-                        <td class="p-4 text-center">${t.drawn}</td>
-                        <td class="p-4 text-center">${t.lost}</td>
-                        <td class="p-4 text-center font-semibold">${t.gf}</td>
-                        <td class="p-4 text-center font-semibold">${t.ga}</td>
-                        <td class="p-4 text-center ${t.gd >= 0 ? 'text-green-600' : 'text-red-600'}">${t.gd >= 0 ? '+' : ''}${t.gd}</td>
-                        <td class="p-4 text-center font-black text-lg ${div === 'd1' ? 'text-green-600' : 'text-orange-600'}">${t.points}</td>
-                    </tr>
-                `).join('');
-            });
-        }
-
-        function actualizarCopa() {
-            const container = document.getElementById('copa-bracket');
-            if (!copa) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">El bracket de la Copa Colombia se generará después de la Fecha 5</p>';
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="bracket-champions">
-                    <div class="bracket-side">
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Octavos</div>
-                            ${renderCopaMatches(copa.octavos.slice(0, 4))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Cuartos</div>
-                            ${renderCopaMatches(copa.cuartos.slice(0, 2))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Semifinal</div>
-                            ${renderCopaMatch(copa.semifinales[0])}
-                        </div>
-                    </div>
-                    <div class="bracket-final">
-                        <div class="bracket-round-title">🏆 FINAL</div>
-                        ${renderCopaMatch(copa.final, true)}
-                    </div>
-                    <div class="bracket-side">
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Semifinal</div>
-                            ${renderCopaMatch(copa.semifinales[1])}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Cuartos</div>
-                            ${renderCopaMatches(copa.cuartos.slice(2, 4))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Octavos</div>
-                            ${renderCopaMatches(copa.octavos.slice(4, 8))}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderCopaMatches(matches) {
-            return matches.map(m => renderCopaMatch(m)).join('');
-        }
-
-        function renderCopaMatch(match, isFinal = false) {
-            if (!match || !match.team1 || !match.team2) return '<div class="bracket-match"><p class="text-xs text-gray-400 text-center py-2">Por definir</p></div>';
-            
-            const winner1 = match.played && match.score1 > match.score2;
-            const winner2 = match.played && match.score2 > match.score1;
-            
-            return `
-                <div class="bracket-match">
-                    <div class="bracket-team ${winner1 ? 'winner' : ''}">
-                        <img src="${match.team1.shield}" onerror="this.src='https://via.placeholder.com/50'">
-                        <span class="bracket-team-name">${match.team1.name}</span>
-                        ${match.played ? `<span class="bracket-score">${match.score1}</span>` : ''}
-                    </div>
-                    <div class="bracket-team ${winner2 ? 'winner' : ''}">
-                        <img src="${match.team2.shield}" onerror="this.src='https://via.placeholder.com/50'">
-                        <span class="bracket-team-name">${match.team2.name}</span>
-                        ${match.played ? `<span class="bracket-score">${match.score2}</span>` : ''}
-                    </div>
-                </div>
-            `;
-        }
-
-        function actualizarSuperliga() {
-            const container = document.getElementById('superliga-bracket');
-            if (!superliga) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">La Superliga se jugará entre los campeones de ambas temporadas</p>';
-                return;
-            }
-            container.innerHTML = '<p class="text-center text-gray-500">Contenido de Superliga próximamente...</p>';
-        }
-
-        function loadFixture(div) {
-            currentFixtureDiv = div;
-            document.getElementById('fixture-btn-d1').className = div === 'd1' ? 
-                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
-                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
-            document.getElementById('fixture-btn-d2').className = div === 'd2' ? 
-                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
-                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
-
-            const matches = div === 'd1' ? m1 : m2;
-            const teams = div === 'd1' ? d1 : d2;
-            const container = document.getElementById('fixture-content');
-
-            if (matches.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">No hay fixture disponible aún</p>';
-                return;
-            }
-
-            const rounds = [...new Set(matches.map(m => m.round))].sort((a,b) => a - b);
-            
-            container.innerHTML = rounds.map(r => {
-                const roundMatches = matches.filter(m => m.round === r);
-                return `
-                    <div class="mb-8">
-                        <h3 class="text-2xl font-bold mb-4 text-center bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-xl">
-                            Fecha ${r}
-                        </h3>
-                        <div class="grid md:grid-cols-2 gap-4">
-                            ${roundMatches.map(m => {
-                                const home = teams.find(t => t.id === m.homeTeam);
-                                const away = teams.find(t => t.id === m.awayTeam);
-                                if (!home || !away) return '';
-                                return `
-                                    <div class="bg-gray-50 rounded-xl p-4 border-2 ${m.played ? 'border-green-300' : 'border-gray-200'}">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex items-center gap-2 flex-1">
-                                                <img src="${home.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
-                                                <span class="font-semibold text-sm">${home.name}</span>
-                                            </div>
-                                            ${m.played ? 
-                                                `<div class="flex items-center gap-2 px-4">
-                                                    <span class="font-black text-xl">${m.homeScore}</span>
-                                                    <span class="text-gray-400">-</span>
-                                                    <span class="font-black text-xl">${m.awayScore}</span>
-                                                </div>` :
-                                                `<div class="px-4"><span class="text-gray-400">vs</span></div>`
-                                            }
-                                            <div class="flex items-center gap-2 flex-1 justify-end">
-                                                <span class="font-semibold text-sm text-right">${away.name}</span>
-                                                <img src="${away.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
+        
         // ============ INICIALIZACIÓN ============
-        window.onload = () => {
+        window.onload = function() {
             iniciarSupabase();
         };
     </script>
