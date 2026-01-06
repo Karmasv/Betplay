@@ -6,977 +6,264 @@
     <title>Admin - Liga BetPlay</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .tab-active { background: #10b981 !important; color: white !important; }
-        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .equipo-badge-d1 { background: linear-gradient(135deg, #10b981, #059669); }
-        .equipo-badge-d2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    </style>
 </head>
-<body class="bg-gray-100" id="admin-body">
+<body class="bg-gray-100">
     
-    <!-- Contenedor de Autenticación -->
-    <div id="auth-container" class="min-h-screen flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <h1 class="text-3xl font-black text-gray-800 mb-6 text-center">🔒 Panel Admin</h1>
-            <div id="connection-status" class="mb-4 p-3 rounded-lg text-center text-gray-600">
-                <div class="loading mx-auto"></div> Conectando...
+    <div id="setup-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 shadow max-w-md w-full">
+            <h1 class="text-2xl font-bold mb-6">⚙️ Configurar Panel Admin</h1>
+            
+            <div class="mb-4">
+                <label class="block mb-2">URL de Supabase:</label>
+                <input type="text" id="supabase-url" class="w-full border p-2 rounded" 
+                       placeholder="https://tuproyecto.supabase.co">
             </div>
             
-            <div id="user-info" class="hidden mb-4 p-4 bg-gray-50 rounded-xl text-center">
-                <img id="user-avatar" class="w-20 h-20 rounded-full mx-auto mb-3" src="">
-                <h2 id="user-name" class="font-bold text-lg"></h2>
-                <p id="user-id" class="text-sm text-gray-500"></p>
+            <div class="mb-6">
+                <label class="block mb-2">Clave de Supabase:</label>
+                <input type="text" id="supabase-key" class="w-full border p-2 rounded" 
+                       placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
             </div>
             
-            <div id="login-buttons" class="space-y-3">
-                <button onclick="loginWithDiscord()" class="w-full bg-[#5865F2] text-white font-bold py-3 rounded-xl flex items-center justify-center gap-3 hover:bg-[#4752C4]">
-                    <i class="fab fa-discord"></i> Iniciar con Discord
-                </button>
-                <button onclick="logout()" id="logout-btn" class="w-full bg-gray-600 text-white font-bold py-3 rounded-xl hidden">
-                    Cerrar Sesión
-                </button>
-            </div>
-            
-            <div id="access-error" class="hidden mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-center">
-                ❌ No tienes acceso al panel de administración
-            </div>
-            
-            <button onclick="mostrarConfig()" class="w-full mt-4 text-sm text-gray-600 hover:text-gray-800">
-                ⚙️ Cambiar configuración Supabase
+            <button onclick="iniciarPanel()" class="w-full bg-green-600 text-white p-2 rounded font-bold">
+                🚀 Iniciar Panel
             </button>
+            
+            <p class="text-sm text-gray-600 mt-4">
+                Estos datos están en tu proyecto de Supabase → Settings → API
+            </p>
         </div>
     </div>
 
-    <!-- Modal Configuración -->
-    <div id="config-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" style="display:none;">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <h1 class="text-2xl font-black text-gray-800 mb-4">⚙️ Configuración Supabase</h1>
-            <input type="text" id="supabase-url" placeholder="Project URL" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-3">
-            <input type="text" id="supabase-key" placeholder="anon public key" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl mb-4">
-            <button onclick="guardarConfig()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700">
-                💾 Guardar y Recargar
-            </button>
-            <button onclick="cerrarConfig()" class="w-full mt-2 text-sm text-gray-600 hover:text-gray-800">
-                Cancelar
-            </button>
-        </div>
-    </div>
-
-    <!-- Panel Principal -->
-    <div id="panel" class="min-h-screen" style="display:none;">
-        <nav class="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 shadow-lg">
-            <div class="max-w-7xl mx-auto flex justify-between items-center">
-                <div class="flex items-center gap-4">
-                    <img id="nav-avatar" class="w-10 h-10 rounded-full" src="">
-                    <div>
-                        <h1 class="text-2xl font-black">⚙️ Panel Admin</h1>
-                        <p id="nav-username" class="text-sm opacity-90"></p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span id="sync-status" class="text-sm bg-white bg-opacity-20 px-3 py-1 rounded-full">🟢 Sincronizado</span>
-                    <button onclick="logout()" class="bg-white text-green-600 px-4 py-2 rounded-lg font-bold">
-                        Cerrar Sesión
-                    </button>
-                </div>
+    <div id="admin-panel" class="min-h-screen hidden">
+        <nav class="bg-green-600 text-white p-4">
+            <div class="max-w-7xl mx-auto flex justify-between">
+                <h1 class="text-xl font-bold">⚙️ Panel Admin Liga BetPlay</h1>
+                <button onclick="location.reload()" class="bg-white text-green-600 px-4 py-1 rounded font-bold">
+                    Reiniciar
+                </button>
             </div>
         </nav>
-
-        <div class="max-w-7xl mx-auto p-4 md:p-8">
-            <!-- Pestañas -->
-            <div class="bg-white rounded-xl shadow-lg p-2 mb-6 flex flex-wrap gap-2">
-                <button onclick="showTab('equipos')" id="tab-equipos" class="tab-active px-6 py-3 rounded-lg font-bold">👥 Equipos</button>
-                <button onclick="showTab('jugadores')" id="tab-jugadores" class="px-6 py-3 rounded-lg font-bold">👤 Jugadores</button>
-                <button onclick="showTab('resultados')" id="tab-resultados" class="px-6 py-3 rounded-lg font-bold">⚽ Resultados</button>
-                <button onclick="showTab('fixture')" id="tab-fixture" class="px-6 py-3 rounded-lg font-bold">📅 Fixture</button>
-                <button onclick="showTab('copa')" id="tab-copa" class="px-6 py-3 rounded-lg font-bold">🏆 Copa</button>
-                <button onclick="showTab('trofeos')" id="tab-trofeos" class="px-6 py-3 rounded-lg font-bold">🏅 Trofeos</button>
-                <button onclick="showTab('admins')" id="tab-admins" class="px-6 py-3 rounded-lg font-bold">👑 Admins</button>
-            </div>
-
-            <!-- Sección Equipos -->
-            <div id="content-equipos">
-                <div class="grid md:grid-cols-2 gap-6">
-                    <!-- División 1 -->
-                    <div class="bg-white rounded-xl shadow-lg p-6">
-                        <h2 class="text-2xl font-black mb-4 text-green-600">🏆 División 1</h2>
-                        <div class="space-y-3 mb-4">
-                            <input type="text" id="n1" placeholder="Nombre del equipo" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="s1" placeholder="URL del escudo" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="c1p" placeholder="Color primario (#3B82F6)" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="c1s" placeholder="Color secundario (#1E40AF)" class="w-full px-4 py-2 border rounded-lg">
-                        </div>
-                        <button onclick="agregarEquipo('d1')" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 mb-4">
-                            + Agregar Equipo
+        
+        <div class="max-w-7xl mx-auto p-4">
+            <div class="bg-white rounded-xl shadow p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4">👥 Agregar Equipo</h2>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <!-- Formulario D1 -->
+                    <div class="border p-4 rounded">
+                        <h3 class="font-bold text-green-600 mb-3">🏆 División 1</h3>
+                        <input type="text" id="nombre-d1" placeholder="Nombre del equipo" class="w-full border p-2 rounded mb-2">
+                        <input type="text" id="escudo-d1" placeholder="URL del escudo" class="w-full border p-2 rounded mb-2">
+                        <button onclick="agregarEquipo('D1')" class="w-full bg-green-600 text-white p-2 rounded">
+                            + Agregar a D1
                         </button>
-                        <div id="l1" class="space-y-3 max-h-96 overflow-y-auto p-2"></div>
                     </div>
                     
-                    <!-- División 2 -->
-                    <div class="bg-white rounded-xl shadow-lg p-6">
-                        <h2 class="text-2xl font-black mb-4 text-orange-600">🥈 División 2</h2>
-                        <div class="space-y-3 mb-4">
-                            <input type="text" id="n2" placeholder="Nombre del equipo" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="s2" placeholder="URL del escudo" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="c2p" placeholder="Color primario (#F59E0B)" class="w-full px-4 py-2 border rounded-lg">
-                            <input type="text" id="c2s" placeholder="Color secundario (#D97706)" class="w-full px-4 py-2 border rounded-lg">
-                        </div>
-                        <button onclick="agregarEquipo('d2')" class="w-full bg-orange-600 text-white font-bold py-3 rounded-lg hover:bg-orange-700 mb-4">
-                            + Agregar Equipo
+                    <!-- Formulario D2 -->
+                    <div class="border p-4 rounded">
+                        <h3 class="font-bold text-orange-600 mb-3">🥈 División 2</h3>
+                        <input type="text" id="nombre-d2" placeholder="Nombre del equipo" class="w-full border p-2 rounded mb-2">
+                        <input type="text" id="escudo-d2" placeholder="URL del escudo" class="w-full border p-2 rounded mb-2">
+                        <button onclick="agregarEquipo('D2')" class="w-full bg-orange-600 text-white p-2 rounded">
+                            + Agregar a D2
                         </button>
-                        <div id="l2" class="space-y-3 max-h-96 overflow-y-auto p-2"></div>
                     </div>
                 </div>
             </div>
-
-            <!-- Sección Jugadores -->
-            <div id="content-jugadores" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">👤 Gestión de Jugadores</h2>
-                    <div class="grid md:grid-cols-2 gap-6 mb-6">
-                        <div>
-                            <h3 class="text-lg font-bold mb-3">Agregar Jugador</h3>
-                            <div class="space-y-3">
-                                <input type="text" id="j-nombre" placeholder="Nombre completo" class="w-full px-4 py-2 border rounded-lg">
-                                <input type="text" id="j-apodo" placeholder="Apodo (opcional)" class="w-full px-4 py-2 border rounded-lg">
-                                <input type="text" id="j-avatar" placeholder="URL avatar (opcional)" class="w-full px-4 py-2 border rounded-lg">
-                                <select id="j-equipo" class="w-full px-4 py-2 border rounded-lg">
-                                    <option value="">Seleccionar equipo</option>
-                                </select>
-                                <input type="number" id="j-numero" placeholder="Número" class="w-full px-4 py-2 border rounded-lg">
-                                <select id="j-posicion" class="w-full px-4 py-2 border rounded-lg">
-                                    <option value="Delantero">Delantero</option>
-                                    <option value="Mediocampista">Mediocampista</option>
-                                    <option value="Defensa">Defensa</option>
-                                    <option value="Portero">Portero</option>
-                                </select>
-                            </div>
-                            <button onclick="agregarJugador()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 mt-4">
-                                + Agregar Jugador
-                            </button>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold mb-3">Jugadores Registrados</h3>
-                            <div id="jugadores-list" class="space-y-3 max-h-96 overflow-y-auto p-2"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sección Resultados -->
-            <div id="content-resultados" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">⚽ Ingresar Resultados</h2>
-                    <select id="div-res" onchange="cargarPartidos()" class="w-full px-4 py-3 border-2 rounded-lg mb-4">
-                        <option value="d1">División 1</option>
-                        <option value="d2">División 2</option>
-                    </select>
-                    <div id="partidos-container"></div>
-                </div>
-            </div>
-
-            <!-- Sección Fixture -->
-            <div id="content-fixture" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">📅 Generar Fixture</h2>
-                    <div class="grid md:grid-cols-2 gap-4 mb-4">
-                        <select id="div-fix" class="w-full px-4 py-2 border rounded-lg">
-                            <option value="d1">División 1</option>
-                            <option value="d2">División 2</option>
-                        </select>
-                        <input type="number" id="fechas" value="14" placeholder="Número de fechas" class="w-full px-4 py-2 border rounded-lg">
-                    </div>
-                    <button onclick="generarFixture()" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700">
-                        🔄 Generar Fixture Automático
-                    </button>
-                </div>
-            </div>
-
-            <!-- Sección Copa -->
-            <div id="content-copa" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">🏆 Copa Colombia</h2>
-                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
-                        <p class="font-semibold">📋 Estado actual:</p>
-                        <p id="copa-status" class="text-sm mt-2">Esperando completar Fecha 5...</p>
-                    </div>
-                    <button onclick="generarCopa()" class="w-full bg-yellow-600 text-white font-bold py-3 rounded-lg mb-6 hover:bg-yellow-700">
-                        🔄 Generar Bracket de Copa
-                    </button>
-                    <div id="copa-results">
-                        <h3 class="text-xl font-bold mb-4">⚽ Resultados Copa</h3>
-                        <select id="copa-fase" onchange="cargarCopaPartidos()" class="w-full px-4 py-2 border rounded-lg mb-4">
-                            <option value="octavos">Octavos de Final</option>
-                            <option value="cuartos">Cuartos de Final</option>
-                            <option value="semifinales">Semifinales</option>
-                            <option value="final">Final</option>
-                        </select>
-                        <div id="copa-partidos"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sección Trofeos -->
-            <div id="content-trofeos" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">🏅 Gestión de Trofeos</h2>
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <h3 class="text-lg font-bold mb-3">Agregar Trofeo</h3>
-                            <div class="space-y-3">
-                                <select id="t-equipo" class="w-full px-4 py-2 border rounded-lg">
-                                    <option value="">Seleccionar equipo</option>
-                                </select>
-                                <input type="text" id="t-torneo" placeholder="Nombre del torneo" class="w-full px-4 py-2 border rounded-lg">
-                                <input type="text" id="t-temporada" placeholder="Temporada (ej: 2024)" class="w-full px-4 py-2 border rounded-lg">
-                                <select id="t-posicion" class="w-full px-4 py-2 border rounded-lg">
-                                    <option value="Campeón">Campeón</option>
-                                    <option value="Subcampeón">Subcampeón</option>
-                                    <option value="Semifinalista">Semifinalista</option>
-                                    <option value="Cuartofinalista">Cuartofinalista</option>
-                                </select>
-                                <input type="text" id="t-imagen" placeholder="URL imagen (opcional)" class="w-full px-4 py-2 border rounded-lg">
-                            </div>
-                            <button onclick="agregarTrofeo()" class="w-full bg-yellow-600 text-white font-bold py-3 rounded-lg hover:bg-yellow-700 mt-4">
-                                🏆 Agregar Trofeo
-                            </button>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold mb-3">Trofeos Registrados</h3>
-                            <div id="trofeos-list" class="space-y-3 max-h-96 overflow-y-auto p-2"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sección Administradores -->
-            <div id="content-admins" style="display:none;">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4">👑 Gestión de Administradores</h2>
-                    <div class="mb-6">
-                        <p class="text-gray-600 mb-3">Agregar nuevo administrador por ID de Discord:</p>
-                        <div class="flex gap-2">
-                            <input type="text" id="new-admin-id" placeholder="ID de Discord (ej: 123456789012345678)" class="flex-1 px-4 py-2 border rounded-lg">
-                            <button onclick="agregarAdmin()" class="bg-green-600 text-white font-bold px-4 py-2 rounded-lg hover:bg-green-700">
-                                + Agregar
-                            </button>
-                        </div>
-                    </div>
-                    <div class="mb-4">
-                        <h3 class="font-bold text-lg mb-3">Administradores actuales:</h3>
-                        <div id="admins-list" class="space-y-2"></div>
-                    </div>
-                </div>
+            
+            <!-- Lista de equipos -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">📋 Equipos Registrados</h2>
+                <div class="grid md:grid-cols-2 gap-4" id="lista-equipos-admin"></div>
             </div>
         </div>
     </div>
 
     <script>
-        // Variables globales
         let supabase = null;
-        let equiposDetallados = [], jugadoresDetallados = [], trofeosList = [];
-        let adminUsers = [], currentUser = null;
-        let d1 = [], d2 = [], m1 = [], m2 = [], copa = null;
-
-        // Configuración Discord
-        const DISCORD_CLIENT_ID = '1256140589240094782';
-        const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
-        const DISCORD_SCOPES = 'identify';
-
-        // ============ AUTENTICACIÓN ============
-        function loginWithDiscord() {
-            const authUrl = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&response_type=token&scope=${DISCORD_SCOPES}`;
-            window.location.href = authUrl;
-        }
-
-        function checkDiscordAuth() {
-            const hash = window.location.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const token = params.get('access_token');
+        
+        function iniciarPanel() {
+            const url = document.getElementById('supabase-url').value;
+            const key = document.getElementById('supabase-key').value;
             
-            if (token) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-                
-                fetch('https://discord.com/api/users/@me', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                })
-                .then(response => response.json())
-                .then(userData => {
-                    currentUser = userData;
-                    mostrarUsuario(userData);
-                    checkAdminAccess(userData.id);
-                })
-                .catch(error => {
-                    console.error('Error obteniendo datos de Discord:', error);
-                    mostrarError('Error de autenticación con Discord');
-                });
-            } else {
-                document.getElementById('connection-status').innerHTML = '<span class="text-green-600">✅ Listo para autenticar</span>';
+            if (!url || !key) {
+                alert('Completa ambos campos');
+                return;
             }
-        }
-
-        function mostrarUsuario(user) {
-            document.getElementById('user-info').classList.remove('hidden');
-            document.getElementById('user-avatar').src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
-            document.getElementById('user-name').textContent = `${user.username}#${user.discriminator}`;
-            document.getElementById('user-id').textContent = `ID: ${user.id}`;
-            document.getElementById('logout-btn').classList.remove('hidden');
-            document.getElementById('login-buttons').classList.add('hidden');
-        }
-
-        async function checkAdminAccess(userId) {
-            if (adminUsers.includes(userId)) {
-                document.getElementById('auth-container').style.display = 'none';
-                document.getElementById('panel').style.display = 'block';
-                
-                document.getElementById('nav-avatar').src = `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png?size=128`;
-                document.getElementById('nav-username').textContent = currentUser.username;
-                
-                await cargarDatos();
-                cargarSelectEquipos();
-                mostrarEquipos();
-                cargarJugadores();
-                cargarTrofeos();
-                cargarAdmins();
-            } else {
-                mostrarError('No tienes acceso al panel de administración');
-            }
-        }
-
-        function mostrarError(mensaje) {
-            document.getElementById('access-error').textContent = `❌ ${mensaje}`;
-            document.getElementById('access-error').classList.remove('hidden');
-        }
-
-        function logout() {
-            currentUser = null;
-            document.getElementById('auth-container').style.display = 'flex';
-            document.getElementById('panel').style.display = 'none';
-            document.getElementById('user-info').classList.add('hidden');
-            document.getElementById('login-buttons').classList.remove('hidden');
-            document.getElementById('logout-btn').classList.add('hidden');
-            document.getElementById('access-error').classList.add('hidden');
-        }
-
-        // ============ CONFIGURACIÓN ============
-        function mostrarConfig() {
-            const url = localStorage.getItem('supabase_url') || '';
-            const key = localStorage.getItem('supabase_key') || '';
-            document.getElementById('supabase-url').value = url;
-            document.getElementById('supabase-key').value = key;
-            document.getElementById('config-modal').style.display = 'flex';
-        }
-
-        function cerrarConfig() {
-            document.getElementById('config-modal').style.display = 'none';
-        }
-
-        async function guardarConfig() {
-            const url = document.getElementById('supabase-url').value.trim();
-            const key = document.getElementById('supabase-key').value.trim();
-            if (!url || !key) return alert('Completa todos los campos');
             
+            // Guardar en localStorage
             localStorage.setItem('supabase_url', url);
             localStorage.setItem('supabase_key', key);
-            cerrarConfig();
-            location.reload();
+            
+            // Iniciar
+            conectarSupabase();
         }
-
-        // ============ INICIALIZACIÓN SUPABASE ============
-        async function iniciarSupabase() {
+        
+        async function conectarSupabase() {
             const url = localStorage.getItem('supabase_url');
             const key = localStorage.getItem('supabase_key');
             
-            if (!url || !key) {
-                mostrarConfig();
-                return;
-            }
-
+            if (!url || !key) return;
+            
             try {
                 supabase = window.supabase.createClient(url, key);
-                document.getElementById('connection-status').innerHTML = '<span class="text-green-600">✅ Conectado a Supabase</span>';
-                await cargarAdminUsers();
-                checkDiscordAuth();
-            } catch(e) {
-                document.getElementById('connection-status').innerHTML = '<span class="text-red-600">❌ Error de conexión</span>';
-                console.error(e);
+                
+                // Ocultar setup, mostrar panel
+                document.getElementById('setup-screen').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                
+                // Cargar equipos
+                await cargarEquiposAdmin();
+                
+            } catch (error) {
+                alert('Error conectando: ' + error.message);
             }
         }
-
-        // ============ FUNCIONES BASE DE DATOS ============
-        async function saveDB(key, data) {
-            try {
-                document.getElementById('sync-status').textContent = '🟡 Guardando...';
-                const { error } = await supabase.from('liga_data').upsert({ 
-                    id: key, 
-                    data: data, 
-                    updated_at: new Date().toISOString() 
-                });
-                if (error) throw error;
-                document.getElementById('sync-status').textContent = '🟢 Sincronizado';
-            } catch(e) {
-                document.getElementById('sync-status').textContent = '🔴 Error';
-                console.error(e);
-                alert('Error al guardar en la base de datos');
-            }
-        }
-
-        async function loadDB(key) {
-            try {
-                const { data, error } = await supabase.from('liga_data').select('data').eq('id', key).single();
-                return error ? null : data.data;
-            } catch(e) {
-                return null;
-            }
-        }
-
-        async function cargarAdminUsers() {
-            adminUsers = await loadDB('admin_users') || [];
-        }
-
-        async function cargarDatos() {
-            d1 = await loadDB('teams_d1') || [];
-            d2 = await loadDB('teams_d2') || [];
-            m1 = await loadDB('matches_d1') || [];
-            m2 = await loadDB('matches_d2') || [];
-            copa = await loadDB('copa_bracket');
-            
-            await cargarEquiposDetallados();
-            await cargarJugadoresDetallados();
-            await cargarTrofeosDetallados();
-        }
-
-        // ============ EQUIPOS DETALLADOS ============
-        async function cargarEquiposDetallados() {
-            try {
-                const { data, error } = await supabase
-                    .from('equipos_detallados')
-                    .select('*')
-                    .order('nombre', { ascending: true });
-                    
-                if (error) throw error;
-                equiposDetallados = data || [];
-            } catch (e) {
-                console.error('Error cargando equipos:', e);
-                equiposDetallados = [];
-            }
-        }
-
+        
         async function agregarEquipo(division) {
-            const n = document.getElementById(division === 'd1' ? 'n1' : 'n2').value.trim();
-            const s = document.getElementById(division === 'd1' ? 's1' : 's2').value.trim() || 'https://via.placeholder.com/100';
-            const cp = document.getElementById(division === 'd1' ? 'c1p' : 'c2p').value.trim() || (division === 'd1' ? '#10b981' : '#f59e0b');
-            const cs = document.getElementById(division === 'd1' ? 'c1s' : 'c2s').value.trim() || (division === 'd1' ? '#059669' : '#d97706');
+            const nombreId = division === 'D1' ? 'nombre-d1' : 'nombre-d2';
+            const escudoId = division === 'D1' ? 'escudo-d1' : 'escudo-d2';
             
-            if (!n) return alert('Ingresa un nombre para el equipo');
+            const nombre = document.getElementById(nombreId).value.trim();
+            const escudo = document.getElementById(escudoId).value.trim() || 'https://via.placeholder.com/150';
+            
+            if (!nombre) {
+                alert('Ingresa un nombre para el equipo');
+                return;
+            }
+            
+            const equipoId = nombre.toLowerCase().replace(/\s+/g, '_');
+            const color1 = division === 'D1' ? '#10b981' : '#f59e0b';
+            const color2 = division === 'D1' ? '#059669' : '#d97706';
             
             try {
-                const equipoId = n.toLowerCase().replace(/\s+/g, '_');
-                const equipoData = {
-                    equipo_id: equipoId,
-                    nombre: n,
-                    nombre_completo: n,
-                    division: division === 'd1' ? 'D1' : 'D2',
-                    escudo_url: s,
-                    color_primario: cp,
-                    color_secundario: cs,
-                    estadio: 'Por definir',
-                    dt_nombre: 'Por definir',
-                    puntos: 0,
-                    partidos_jugados: 0,
-                    partidos_ganados: 0,
-                    partidos_empatados: 0,
-                    partidos_perdidos: 0,
-                    goles_favor: 0,
-                    goles_contra: 0,
-                    diferencia_goles: 0,
-                    trofeos: [],
-                    jugadores: []
-                };
-                
                 const { error } = await supabase
-                    .from('equipos_detallados')
-                    .upsert(equipoData);
-                    
+                    .from('liga_data')
+                    .upsert({
+                        id: 'teams_' + division.toLowerCase(),
+                        data: [...(division === 'D1' ? d1 : d2), {
+                            id: equipoId,
+                            name: nombre,
+                            shield: escudo,
+                            played: 0,
+                            won: 0,
+                            drawn: 0,
+                            lost: 0,
+                            gf: 0,
+                            ga: 0,
+                            gd: 0,
+                            points: 0
+                        }],
+                        updated_at: new Date().toISOString()
+                    }, {
+                        onConflict: 'id'
+                    });
+                
                 if (error) throw error;
                 
                 // Limpiar campos
-                if (division === 'd1') {
-                    document.getElementById('n1').value = '';
-                    document.getElementById('s1').value = '';
-                    document.getElementById('c1p').value = '';
-                    document.getElementById('c1s').value = '';
-                } else {
-                    document.getElementById('n2').value = '';
-                    document.getElementById('s2').value = '';
-                    document.getElementById('c2p').value = '';
-                    document.getElementById('c2s').value = '';
-                }
+                document.getElementById(nombreId).value = '';
+                document.getElementById(escudoId).value = '';
                 
-                await cargarEquiposDetallados();
-                mostrarEquipos();
-                cargarSelectEquipos();
-                alert('✅ Equipo agregado correctamente');
-            } catch(e) {
-                console.error('Error agregando equipo:', e);
-                alert('Error al agregar equipo');
+                // Recargar lista
+                await cargarEquiposAdmin();
+                
+                alert(`✅ Equipo "${nombre}" agregado a ${division}`);
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
             }
         }
-
-        async function eliminarEquipo(equipoId) {
-            if (!confirm('¿Estás seguro de eliminar este equipo?')) return;
-            
+        
+        async function cargarEquiposAdmin() {
             try {
-                const { error } = await supabase
-                    .from('equipos_detallados')
-                    .delete()
-                    .eq('equipo_id', equipoId);
+                // Cargar equipos D1
+                const { data: dataD1, error: errorD1 } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', 'teams_d1')
+                    .single();
                     
-                if (error) throw error;
+                const { data: dataD2, error: errorD2 } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', 'teams_d2')
+                    .single();
                 
-                await cargarEquiposDetallados();
-                mostrarEquipos();
-                cargarSelectEquipos();
-                alert('✅ Equipo eliminado');
-            } catch(e) {
-                console.error('Error eliminando equipo:', e);
-                alert('Error al eliminar equipo');
-            }
-        }
-
-        function mostrarEquipos() {
-            const equiposD1 = equiposDetallados.filter(e => e.division === 'D1');
-            const equiposD2 = equiposDetallados.filter(e => e.division === 'D2');
-            
-            document.getElementById('l1').innerHTML = equiposD1.map(equipo => `
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div class="flex items-center gap-3">
-                        <img src="${equipo.escudo_url || 'https://via.placeholder.com/40'}" 
-                             class="w-10 h-10 rounded-full border-2 ${equipo.division === 'D1' ? 'border-green-300' : 'border-orange-300'}"
-                             onerror="this.src='https://via.placeholder.com/40'">
-                        <div>
-                            <p class="font-bold">${equipo.nombre}</p>
-                            <p class="text-xs text-gray-500">${equipo.partidos_jugados || 0} PJ • ${equipo.puntos || 0} pts</p>
-                        </div>
-                    </div>
-                    <button onclick="eliminarEquipo('${equipo.equipo_id}')" class="text-red-600 hover:text-red-800">
-                        🗑️
-                    </button>
-                </div>
-            `).join('');
-            
-            document.getElementById('l2').innerHTML = equiposD2.map(equipo => `
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div class="flex items-center gap-3">
-                        <img src="${equipo.escudo_url || 'https://via.placeholder.com/40'}" 
-                             class="w-10 h-10 rounded-full border-2 ${equipo.division === 'D1' ? 'border-green-300' : 'border-orange-300'}"
-                             onerror="this.src='https://via.placeholder.com/40'">
-                        <div>
-                            <p class="font-bold">${equipo.nombre}</p>
-                            <p class="text-xs text-gray-500">${equipo.partidos_jugados || 0} PJ • ${equipo.puntos || 0} pts</p>
-                        </div>
-                    </div>
-                    <button onclick="eliminarEquipo('${equipo.equipo_id}')" class="text-red-600 hover:text-red-800">
-                        🗑️
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function cargarSelectEquipos() {
-            const selectEquipos = document.getElementById('j-equipo');
-            const selectTrofeos = document.getElementById('t-equipo');
-            
-            if (selectEquipos) {
-                selectEquipos.innerHTML = '<option value="">Seleccionar equipo</option>' + 
-                    equiposDetallados.map(equipo => 
-                        `<option value="${equipo.equipo_id}">${equipo.nombre} (${equipo.division})</option>`
-                    ).join('');
-            }
-            
-            if (selectTrofeos) {
-                selectTrofeos.innerHTML = '<option value="">Seleccionar equipo</option>' + 
-                    equiposDetallados.map(equipo => 
-                        `<option value="${equipo.equipo_id}">${equipo.nombre} (${equipo.division})</option>`
-                    ).join('');
-            }
-        }
-
-        // ============ JUGADORES ============
-        async function cargarJugadoresDetallados() {
-            try {
-                const { data, error } = await supabase
-                    .from('jugadores_detallados')
-                    .select('*')
-                    .order('nombre', { ascending: true });
-                    
-                if (error) throw error;
-                jugadoresDetallados = data || [];
-            } catch (e) {
-                console.error('Error cargando jugadores:', e);
-                jugadoresDetallados = [];
-            }
-        }
-
-        async function agregarJugador() {
-            const nombre = document.getElementById('j-nombre').value.trim();
-            const apodo = document.getElementById('j-apodo').value.trim();
-            const avatar = document.getElementById('j-avatar').value.trim() || 'https://via.placeholder.com/100';
-            const equipoId = document.getElementById('j-equipo').value;
-            const numero = parseInt(document.getElementById('j-numero').value) || 0;
-            const posicion = document.getElementById('j-posicion').value;
-            
-            if (!nombre || !equipoId) return alert('Completa nombre y equipo');
-            
-            const equipo = equiposDetallados.find(e => e.equipo_id === equipoId);
-            if (!equipo) return alert('Equipo no encontrado');
-            
-            try {
-                const jugadorId = `jugador_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-                const jugadorData = {
-                    jugador_id: jugadorId,
-                    nombre: nombre,
-                    apodo: apodo || null,
-                    avatar_url: avatar,
-                    equipo_id: equipoId,
-                    equipo_nombre: equipo.nombre,
-                    posicion: posicion,
-                    numero: numero || null,
-                    nacionalidad: 'Colombia',
-                    partidos_jugados: 0,
-                    goles: 0,
-                    asistencias: 0,
-                    atajadas: 0,
-                    goles_recibidos: 0,
-                    porterias_cero: 0,
-                    amarillas: 0,
-                    rojas: 0,
-                    mvp_count: 0,
-                    rating: 5.00
-                };
+                const equiposD1 = (dataD1?.data || []);
+                const equiposD2 = (dataD2?.data || []);
+                const todosEquipos = [...equiposD1, ...equiposD2];
                 
-                const { error } = await supabase
-                    .from('jugadores_detallados')
-                    .upsert(jugadorData);
-                    
-                if (error) throw error;
-                
-                // Limpiar campos
-                document.getElementById('j-nombre').value = '';
-                document.getElementById('j-apodo').value = '';
-                document.getElementById('j-avatar').value = '';
-                document.getElementById('j-numero').value = '';
-                
-                await cargarJugadoresDetallados();
-                cargarJugadores();
-                alert('✅ Jugador agregado correctamente');
-            } catch(e) {
-                console.error('Error agregando jugador:', e);
-                alert('Error al agregar jugador');
-            }
-        }
-
-        async function eliminarJugador(jugadorId) {
-            if (!confirm('¿Estás seguro de eliminar este jugador?')) return;
-            
-            try {
-                const { error } = await supabase
-                    .from('jugadores_detallados')
-                    .delete()
-                    .eq('jugador_id', jugadorId);
-                    
-                if (error) throw error;
-                
-                await cargarJugadoresDetallados();
-                cargarJugadores();
-                alert('✅ Jugador eliminado');
-            } catch(e) {
-                console.error('Error eliminando jugador:', e);
-                alert('Error al eliminar jugador');
-            }
-        }
-
-        function cargarJugadores() {
-            const container = document.getElementById('jugadores-list');
-            if (!container) return;
-            
-            container.innerHTML = jugadoresDetallados.map(jugador => {
-                const equipo = equiposDetallados.find(e => e.equipo_id === jugador.equipo_id);
-                return `
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                const container = document.getElementById('lista-equipos-admin');
+                container.innerHTML = todosEquipos.map(equipo => `
+                    <div class="border p-4 rounded flex justify-between items-center">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                                ${jugador.avatar_url ? 
-                                    `<img src="${jugador.avatar_url}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/100'">` 
-                                    : `<span class="text-lg">👤</span>`}
-                            </div>
+                            <img src="${equipo.shield}" class="w-10 h-10 rounded" 
+                                 onerror="this.src='https://via.placeholder.com/100'">
                             <div>
-                                <p class="font-bold">${jugador.nombre}</p>
-                                <div class="flex items-center gap-2 text-xs text-gray-500">
-                                    <span>#${jugador.numero || '?'}</span>
-                                    <span>•</span>
-                                    <span>${jugador.posicion}</span>
-                                    <span>•</span>
-                                    <span class="font-medium">${equipo?.nombre || 'Sin equipo'}</span>
-                                </div>
+                                <p class="font-bold">${equipo.name}</p>
+                                <span class="text-sm ${equiposD1.includes(equipo) ? 'text-green-600' : 'text-orange-600'}">
+                                    ${equiposD1.includes(equipo) ? 'D1' : 'D2'}
+                                </span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm ${jugador.rating >= 7.5 ? 'text-green-600' : jugador.rating >= 6 ? 'text-yellow-600' : 'text-red-600'} font-bold">
-                                ${jugador.rating?.toFixed(1) || '5.0'}
-                            </span>
-                            <button onclick="eliminarJugador('${jugador.jugador_id}')" class="text-red-600 hover:text-red-800 ml-2">
-                                🗑️
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ============ TROFEOS ============
-        async function cargarTrofeosDetallados() {
-            try {
-                const { data, error } = await supabase
-                    .from('trofeos_equipos')
-                    .select('*')
-                    .order('created_at', { ascending: false });
-                    
-                if (error) throw error;
-                trofeosList = data || [];
-            } catch (e) {
-                console.error('Error cargando trofeos:', e);
-                trofeosList = [];
-            }
-        }
-
-        async function agregarTrofeo() {
-            const equipoId = document.getElementById('t-equipo').value;
-            const torneo = document.getElementById('t-torneo').value.trim();
-            const temporada = document.getElementById('t-temporada').value.trim();
-            const posicion = document.getElementById('t-posicion').value;
-            const imagen = document.getElementById('t-imagen').value.trim() || '';
-            
-            if (!equipoId || !torneo || !temporada) return alert('Completa todos los campos requeridos');
-            
-            const equipo = equiposDetallados.find(e => e.equipo_id === equipoId);
-            if (!equipo) return alert('Equipo no encontrado');
-            
-            try {
-                const trofeoData = {
-                    equipo_id: equipoId,
-                    torneo: torneo,
-                    temporada: temporada,
-                    posicion: posicion,
-                    imagen_url: imagen || null
-                };
-                
-                const { error } = await supabase
-                    .from('trofeos_equipos')
-                    .insert(trofeoData);
-                    
-                if (error) throw error;
-                
-                // Actualizar lista de trofeos del equipo
-                const equipoTrofeos = Array.isArray(equipo.trofeos) ? equipo.trofeos : [];
-                equipoTrofeos.push({
-                    torneo: torneo,
-                    temporada: temporada,
-                    posicion: posicion,
-                    imagen_url: imagen
-                });
-                
-                const { error: updateError } = await supabase
-                    .from('equipos_detallados')
-                    .update({ trofeos: equipoTrofeos })
-                    .eq('equipo_id', equipoId);
-                    
-                if (updateError) throw updateError;
-                
-                // Limpiar campos
-                document.getElementById('t-torneo').value = '';
-                document.getElementById('t-temporada').value = '';
-                document.getElementById('t-imagen').value = '';
-                
-                await cargarTrofeosDetallados();
-                await cargarEquiposDetallados();
-                cargarTrofeos();
-                alert('✅ Trofeo agregado correctamente');
-            } catch(e) {
-                console.error('Error agregando trofeo:', e);
-                alert('Error al agregar trofeo');
-            }
-        }
-
-        async function eliminarTrofeo(trofeoId, equipoId) {
-            if (!confirm('¿Estás seguro de eliminar este trofeo?')) return;
-            
-            try {
-                const { error } = await supabase
-                    .from('trofeos_equipos')
-                    .delete()
-                    .eq('id', trofeoId);
-                    
-                if (error) throw error;
-                
-                // Actualizar equipo
-                const equipo = equiposDetallados.find(e => e.equipo_id === equipoId);
-                if (equipo) {
-                    const nuevosTrofeos = Array.isArray(equipo.trofeos) ? 
-                        equipo.trofeos.filter(t => !(t.torneo === trofeo.torneo && t.temporada === trofeo.temporada && t.posicion === trofeo.posicion)) : [];
-                    
-                    const { error: updateError } = await supabase
-                        .from('equipos_detallados')
-                        .update({ trofeos: nuevosTrofeos })
-                        .eq('equipo_id', equipoId);
-                        
-                    if (updateError) throw updateError;
-                }
-                
-                await cargarTrofeosDetallados();
-                await cargarEquiposDetallados();
-                cargarTrofeos();
-                alert('✅ Trofeo eliminado');
-            } catch(e) {
-                console.error('Error eliminando trofeo:', e);
-                alert('Error al eliminar trofeo');
-            }
-        }
-
-        function cargarTrofeos() {
-            const container = document.getElementById('trofeos-list');
-            if (!container) return;
-            
-            container.innerHTML = trofeosList.map(trofeo => {
-                const equipo = equiposDetallados.find(e => e.equipo_id === trofeo.equipo_id);
-                const icon = trofeo.posicion === 'Campeón' ? '🏆' : 
-                            trofeo.posicion === 'Subcampeón' ? '🥈' : 
-                            trofeo.posicion === 'Semifinalista' ? '🥉' : '🎖️';
-                
-                return `
-                    <div class="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-amber-50 rounded-lg border border-yellow-200">
-                        <div class="flex items-center gap-3">
-                            <div class="text-2xl">${icon}</div>
-                            <div>
-                                <p class="font-bold">${trofeo.torneo}</p>
-                                <div class="flex items-center gap-2 text-xs text-gray-600">
-                                    <span>${equipo?.nombre || 'Equipo desconocido'}</span>
-                                    <span>•</span>
-                                    <span>${trofeo.temporada}</span>
-                                    <span>•</span>
-                                    <span class="font-medium ${trofeo.posicion === 'Campeón' ? 'text-yellow-600' : 'text-gray-600'}">${trofeo.posicion}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <button onclick="eliminarTrofeo(${trofeo.id}, '${trofeo.equipo_id}')" class="text-red-600 hover:text-red-800">
+                        <button onclick="eliminarEquipo('${equipo.id}', '${equiposD1.includes(equipo) ? 'D1' : 'D2'}')" 
+                                class="text-red-600 hover:text-red-800">
                             🗑️
                         </button>
                     </div>
-                `;
-            }).join('');
-        }
-
-        // ============ ADMINISTRADORES ============
-        async function agregarAdmin() {
-            const newId = document.getElementById('new-admin-id').value.trim();
-            if (!newId) return alert('Ingresa un ID válido');
-            
-            if (adminUsers.includes(newId)) {
-                alert('Este usuario ya es administrador');
-                return;
-            }
-            
-            adminUsers.push(newId);
-            await saveDB('admin_users', adminUsers);
-            document.getElementById('new-admin-id').value = '';
-            cargarAdmins();
-            alert('✅ Administrador agregado');
-        }
-
-        async function eliminarAdmin(id) {
-            if (!confirm('¿Eliminar este administrador?')) return;
-            
-            adminUsers = adminUsers.filter(adminId => adminId !== id);
-            await saveDB('admin_users', adminUsers);
-            cargarAdmins();
-            alert('✅ Administrador eliminado');
-        }
-
-        function cargarAdmins() {
-            const container = document.getElementById('admins-list');
-            if (!container) return;
-            
-            container.innerHTML = adminUsers.map(id => `
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
-                            <span class="font-bold text-gray-600">👑</span>
-                        </div>
-                        <span class="font-mono text-sm">${id}</span>
-                    </div>
-                    ${id !== currentUser.id ? 
-                        `<button onclick="eliminarAdmin('${id}')" class="text-red-600 font-bold">🗑️</button>` : 
-                        `<span class="text-xs text-gray-500">(Tú)</span>`
-                    }
-                </div>
-            `).join('');
-        }
-
-        // ============ FUNCIONES DE PESTAÑAS ============
-        function showTab(tab) {
-            ['equipos', 'jugadores', 'resultados', 'fixture', 'copa', 'trofeos', 'admins'].forEach(t => {
-                document.getElementById('content-' + t).style.display = 'none';
-                document.getElementById('tab-' + t).classList.remove('tab-active');
-            });
-            document.getElementById('content-' + tab).style.display = 'block';
-            document.getElementById('tab-' + tab).classList.add('tab-active');
-
-            if (tab === 'resultados') cargarPartidos();
-            if (tab === 'copa' && copa) {
-                document.getElementById('copa-results').style.display = 'block';
-                cargarCopaPartidos();
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
             }
         }
-
-        // ============ FUNCIONES EXISTENTES (simplificadas) ============
-        async function generarFixture() {
-            const div = document.getElementById('div-fix').value;
-            const fechas = parseInt(document.getElementById('fechas').value);
-            const teams = div === 'd1' ? d1 : d2;
-            if (teams.length < 2) return alert('Necesitas al menos 2 equipos');
-
-            const partidos = [];
-            let id = 1;
-            for (let r = 1; r <= fechas; r++) {
-                const shuffled = [...teams].sort(() => Math.random() - 0.5);
-                for (let i = 0; i < shuffled.length; i += 2) {
-                    if (i + 1 < shuffled.length) {
-                        partidos.push({ id: id++, round: r, homeTeam: shuffled[i].id, awayTeam: shuffled[i + 1].id, homeScore: null, awayScore: null, played: false });
-                    }
-                }
+        
+        async function eliminarEquipo(equipoId, division) {
+            if (!confirm('¿Eliminar este equipo?')) return;
+            
+            try {
+                const key = 'teams_' + division.toLowerCase();
+                const { data, error } = await supabase
+                    .from('liga_data')
+                    .select('data')
+                    .eq('id', key)
+                    .single();
+                
+                if (error) throw error;
+                
+                const equipos = data.data || [];
+                const nuevosEquipos = equipos.filter(e => e.id !== equipoId);
+                
+                const { error: updateError } = await supabase
+                    .from('liga_data')
+                    .update({ 
+                        data: nuevosEquipos,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', key);
+                
+                if (updateError) throw updateError;
+                
+                await cargarEquiposAdmin();
+                alert('✅ Equipo eliminado');
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
             }
-
-            if (div === 'd1') { m1 = partidos; await saveDB('matches_d1', m1); }
-            else { m2 = partidos; await saveDB('matches_d2', m2); }
-            alert('✅ Fixture generado');
         }
-
-        function cargarPartidos() {
-            // Implementación simplificada
-            document.getElementById('partidos-container').innerHTML = '<p class="text-center py-8 text-gray-500">Función de resultados en desarrollo</p>';
-        }
-
-        async function generarCopa() {
-            alert('✅ Función de Copa en desarrollo');
-        }
-
-        // ============ INICIALIZACIÓN ============
-        window.onload = () => {
-            iniciarSupabase();
+        
+        // Auto-iniciar si hay configuración
+        window.onload = function() {
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
+            
+            if (url && key) {
+                document.getElementById('supabase-url').value = url;
+                document.getElementById('supabase-key').value = key;
+                conectarSupabase();
+            }
         };
     </script>
 </body>
