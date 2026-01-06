@@ -101,8 +101,10 @@
         window.showSection = function(section) {
             console.log('Cambiando a sección:', section);
             
+            // Todas las secciones posibles
             const allSections = ['home', 'tabla', 'estadisticas', 'copa-colombia', 'superliga', 'grabaciones', 'x4ideal', 'fixture'];
             
+            // Ocultar todas las secciones
             allSections.forEach(s => {
                 const element = document.getElementById(s + '-section');
                 if (element) {
@@ -110,20 +112,25 @@
                 }
             });
             
+            // Quitar clase activa de todos los botones
             document.querySelectorAll('.nav-btn-active').forEach(btn => {
                 btn.classList.remove('nav-btn-active');
             });
             
+            // Mostrar la sección solicitada
             const targetSection = document.getElementById(section + '-section');
             if (targetSection) {
+                console.log('Mostrando sección:', section);
                 targetSection.classList.add('active');
             }
             
+            // Activar botón correspondiente (si existe)
             const targetBtn = document.getElementById('btn-' + section);
             if (targetBtn) {
                 targetBtn.classList.add('nav-btn-active');
             }
             
+            // Scroll suave al inicio
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -174,25 +181,25 @@
                 </div>
 
                 <div class="hidden md:flex items-center gap-2">
-                    <button data-section="tabla" id="btn-tabla" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('tabla')" id="btn-tabla" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>🏆</span><span class="hidden lg:inline">Tablas</span>
                     </button>
-                    <button data-section="estadisticas" id="btn-estadisticas" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('estadisticas')" id="btn-estadisticas" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>📊</span><span class="hidden lg:inline">Estadísticas</span>
                     </button>
-                    <button data-section="copa-colombia" id="btn-copa-colombia" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('copa-colombia')" id="btn-copa-colombia" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>🏆</span><span class="hidden lg:inline">Copa Colombia</span>
                     </button>
-                    <button data-section="superliga" id="btn-superliga" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('superliga')" id="btn-superliga" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>⭐</span><span class="hidden lg:inline">Superliga</span>
                     </button>
-                    <button data-section="grabaciones" id="btn-grabaciones" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('grabaciones')" id="btn-grabaciones" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>🎥</span><span class="hidden lg:inline">Grabaciones</span>
                     </button>
-                    <button data-section="x4ideal" id="btn-x4ideal" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('x4ideal')" id="btn-x4ideal" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>⭐</span><span class="hidden lg:inline">X4 Ideal</span>
                     </button>
-                    <button data-section="fixture" id="btn-fixture" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                    <button onclick="showSection('fixture')" id="btn-fixture" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                         <span>📅</span><span class="hidden lg:inline">Fixture</span>
                     </button>
                     <button onclick="mostrarConfig()" class="btn-shine flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
@@ -206,28 +213,28 @@
             </div>
 
             <div id="mobile-menu" class="hidden md:hidden pb-4 space-y-2">
-                <button data-section="tabla" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('tabla'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>🏆</span> Tablas
                 </button>
-                <button data-section="estadisticas" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('estadisticas'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>📊</span> Estadísticas
                 </button>
-                <button data-section="copa-colombia" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('copa-colombia'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>🏆</span> Copa Colombia
                 </button>
-                <button data-section="superliga" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('superliga'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>⭐</span> Superliga
                 </button>
-                <button data-section="grabaciones" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('grabaciones'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>🎥</span> Grabaciones
                 </button>
-                <button data-section="x4ideal" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('x4ideal'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>⭐</span> X4 Ideal
                 </button>
-                <button data-section="fixture" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="showSection('fixture'); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>📅</span> Fixture
                 </button>
-                <button onclick="mostrarConfig()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
+                <button onclick="mostrarConfig(); toggleMobileMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white hover:bg-white hover:bg-opacity-20 transition-all">
                     <span>🔧</span> Configuración
                 </button>
             </div>
@@ -266,19 +273,19 @@
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <button data-section="tabla" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
+                <button onclick="showSection('tabla')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
                     <div class="text-4xl mb-3 animate-float">🏆</div>
                     <p class="font-bold text-sm text-gray-800 group-hover:text-white">Tablas</p>
                 </button>
-                <button data-section="estadisticas" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
+                <button onclick="showSection('estadisticas')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
                     <div class="text-4xl mb-3 animate-float">📊</div>
                     <p class="font-bold text-sm text-gray-800 group-hover:text-white">Estadísticas</p>
                 </button>
-                <button data-section="copa-colombia" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
+                <button onclick="showSection('copa-colombia')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
                     <div class="text-4xl mb-3 animate-float">🏆</div>
                     <p class="font-bold text-sm text-gray-800 group-hover:text-white">Copa Colombia</p>
                 </button>
-                <button data-section="superliga" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
+                <button onclick="showSection('superliga')" class="bg-white hover:bg-gradient-to-br hover:from-green-500 hover:to-blue-500 hover:text-white rounded-2xl p-6 shadow-lg transition-all duration-300 transform hover:scale-105 group btn-shine">
                     <div class="text-4xl mb-3 animate-float">⭐</div>
                     <p class="font-bold text-sm text-gray-800 group-hover:text-white">Superliga</p>
                 </button>
@@ -431,29 +438,6 @@
 
     <script>
         let supabase, d1 = [], d2 = [], m1 = [], m2 = [], copa = null, superliga = null, currentFixtureDiv = 'd1';
-
-        // Configurar event listeners para botones con data-section
-        function setupEventListeners() {
-            // Botones de navegación con data-section
-            document.querySelectorAll('button[data-section]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const section = this.getAttribute('data-section');
-                    showSection(section);
-                    
-                    // Cerrar menú móvil si está abierto
-                    const mobileMenu = document.getElementById('mobile-menu');
-                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                        toggleMobileMenu();
-                    }
-                });
-            });
-            
-            // Logo para volver a home
-            const logo = document.querySelector('div[onclick="showSection(\'home\')"]');
-            if (logo) {
-                logo.addEventListener('click', () => showSection('home'));
-            }
-        }
 
         async function guardarConfig() {
             const url = document.getElementById('supabase-url').value.trim();
@@ -737,9 +721,7 @@
         }
 
         window.onload = () => {
-            // Configurar event listeners primero
-            setupEventListeners();
-            // Luego iniciar Supabase
+            // Iniciar Supabase cuando la página carga
             iniciarSupabase();
         };
     </script>
