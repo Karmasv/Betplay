@@ -53,7 +53,7 @@
         .bracket-team.winner .bracket-team-name { color: #065f46; }
         .bracket-score { font-weight: bold; font-size: 1rem; color: #1f2937; min-width: 24px; text-align: center; padding: 0.15rem 0.3rem; background: #f3f4f6; border-radius: 4px; }
         .bracket-team.winner .bracket-score { background: #10b981; color: white; }
-        .bracket-final { display: flex; flex-direction: column; justify-content: center; min-width: 200px; }
+        .bracket-final { display: flex; flex-direction: column; justify-center; min-width: 200px; }
         .bracket-final .bracket-match { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 3px solid #f59e0b; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4); padding: 0.6rem; }
         .bracket-final .bracket-round-title { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; font-size: 1rem; padding: 0.75rem; border: 2px solid #f59e0b; }
         .bracket-final .bracket-team img { width: 28px; height: 28px; }
@@ -347,3 +347,295 @@
         </div>
 
         <div id="x4ideal-section" class="section-content">
+            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+                <h2 class="text-3xl font-black mb-6 text-gray-800">⭐ X4 Ideal de la Temporada</h2>
+                <div id="x4ideal-content" class="text-center py-12 text-gray-500">
+                    Próximamente...
+                </div>
+            </div>
+        </div>
+
+        <div id="fixture-section" class="section-content">
+            <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+                <h2 class="text-3xl font-black mb-6 text-gray-800">📅 Fixture de Partidos</h2>
+                <div class="mb-6 flex justify-center gap-4">
+                    <button onclick="loadFixture('d1')" id="fixture-btn-d1" class="px-6 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700">División 1</button>
+                    <button onclick="loadFixture('d2')" id="fixture-btn-d2" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400">División 2</button>
+                </div>
+                <div id="fixture-content"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-lg font-bold mb-2">Liga BetPlay DiMayor Haxball</p>
+            <p class="text-sm opacity-90">Temporada 2025-2026 • Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        let supabase, d1=[], d2=[], m1=[], m2=[], copa=null, superliga=null, currentFixtureDiv='d1';
+
+        function mostrarConfig() {
+            document.getElementById('config-modal').style.display = 'flex';
+        }
+
+        function cerrarConfig() {
+            document.getElementById('config-modal').style.display = 'none';
+        }
+
+        async function guardarConfig() {
+            const url = document.getElementById('supabase-url').value.trim();
+            const key = document.getElementById('supabase-key').value.trim();
+            if (!url || !key) return alert('Completa todos los campos');
+            
+            localStorage.setItem('supabase_url', url);
+            localStorage.setItem('supabase_key', key);
+            cerrarConfig();
+            await iniciarSupabase();
+            alert('✅ Configuración guardada');
+        }
+
+        async function iniciarSupabase() {
+            const url = localStorage.getItem('supabase_url');
+            const key = localStorage.getItem('supabase_key');
+            
+            if (!url || !key) {
+                mostrarConfig();
+                return;
+            }
+
+            try {
+                supabase = window.supabase.createClient(url, key);
+                await cargarDatos();
+            } catch(e) {
+                console.error('Error:', e);
+                alert('Error de conexión con Supabase');
+            }
+        }
+
+        async function loadDB(key) {
+            try {
+                const { data, error } = await supabase.from('liga_data').select('data').eq('id', key).single();
+                return error ? null : data?.data;
+            } catch(e) {
+                return null;
+            }
+        }
+
+        async function cargarDatos() {
+            d1 = await loadDB('teams_d1') || [];
+            d2 = await loadDB('teams_d2') || [];
+            m1 = await loadDB('matches_d1') || [];
+            m2 = await loadDB('matches_d2') || [];
+            copa = await loadDB('copa_bracket');
+            superliga = await loadDB('superliga_bracket');
+            
+            actualizarHome();
+            actualizarTablas();
+            actualizarCopa();
+            actualizarSuperliga();
+            loadFixture('d1');
+        }
+
+        function actualizarHome() {
+            document.getElementById('total-teams-d1').textContent = d1.length;
+            document.getElementById('total-teams-d2').textContent = d2.length;
+            const totalGoles = [...m1, ...m2].filter(m => m.played).reduce((sum, m) => sum + (m.homeScore || 0) + (m.awayScore || 0), 0);
+            document.getElementById('total-goals').textContent = totalGoles;
+        }
+
+        function actualizarTablas() {
+            ['d1', 'd2'].forEach(div => {
+                const teams = div === 'd1' ? [...d1] : [...d2];
+                teams.sort((a,b) => b.points - a.points || b.gd - a.gd || b.gf - a.gf);
+                
+                const tbody = document.getElementById('standings-body-' + div);
+                tbody.innerHTML = teams.map((t, i) => `
+                    <tr class="border-b hover:bg-gray-50 transition-colors">
+                        <td class="p-4 font-bold">${i + 1}</td>
+                        <td class="p-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${t.shield}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100'">
+                                <span class="font-semibold">${t.name}</span>
+                            </div>
+                        </td>
+                        <td class="p-4 text-center">${t.played}</td>
+                        <td class="p-4 text-center">${t.won}</td>
+                        <td class="p-4 text-center">${t.drawn}</td>
+                        <td class="p-4 text-center">${t.lost}</td>
+                        <td class="p-4 text-center font-semibold">${t.gf}</td>
+                        <td class="p-4 text-center font-semibold">${t.ga}</td>
+                        <td class="p-4 text-center ${t.gd >= 0 ? 'text-green-600' : 'text-red-600'}">${t.gd >= 0 ? '+' : ''}${t.gd}</td>
+                        <td class="p-4 text-center font-black text-lg ${div === 'd1' ? 'text-green-600' : 'text-orange-600'}">${t.points}</td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        function actualizarCopa() {
+            const container = document.getElementById('copa-bracket');
+            if (!copa) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-12">El bracket de la Copa Colombia se generará después de la Fecha 5</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bracket-champions">
+                    <div class="bracket-side">
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Octavos</div>
+                            ${renderCopaMatches(copa.octavos.slice(0, 4))}
+                        </div>
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Cuartos</div>
+                            ${renderCopaMatches(copa.cuartos.slice(0, 2))}
+                        </div>
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Semifinal</div>
+                            ${renderCopaMatch(copa.semifinales[0])}
+                        </div>
+                    </div>
+                    <div class="bracket-final">
+                        <div class="bracket-round-title">🏆 FINAL</div>
+                        ${renderCopaMatch(copa.final, true)}
+                    </div>
+                    <div class="bracket-side">
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Semifinal</div>
+                            ${renderCopaMatch(copa.semifinales[1])}
+                        </div>
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Cuartos</div>
+                            ${renderCopaMatches(copa.cuartos.slice(2, 4))}
+                        </div>
+                        <div class="bracket-round">
+                            <div class="bracket-round-title">Octavos</div>
+                            ${renderCopaMatches(copa.octavos.slice(4, 8))}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCopaMatches(matches) {
+            return matches.map(m => renderCopaMatch(m)).join('');
+        }
+
+        function renderCopaMatch(match, isFinal = false) {
+            if (!match || !match.team1 || !match.team2) return '<div class="bracket-match"><p class="text-xs text-gray-400 text-center py-2">Por definir</p></div>';
+            
+            const winner1 = match.played && match.score1 > match.score2;
+            const winner2 = match.played && match.score2 > match.score1;
+            
+            return `
+                <div class="bracket-match">
+                    <div class="bracket-team ${winner1 ? 'winner' : ''}">
+                        <img src="${match.team1.shield}" onerror="this.src='https://via.placeholder.com/50'">
+                        <span class="bracket-team-name">${match.team1.name}</span>
+                        ${match.played ? `<span class="bracket-score">${match.score1}</span>` : ''}
+                    </div>
+                    <div class="bracket-team ${winner2 ? 'winner' : ''}">
+                        <img src="${match.team2.shield}" onerror="this.src='https://via.placeholder.com/50'">
+                        <span class="bracket-team-name">${match.team2.name}</span>
+                        ${match.played ? `<span class="bracket-score">${match.score2}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function actualizarSuperliga() {
+            const container = document.getElementById('superliga-bracket');
+            if (!superliga) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-12">La Superliga se jugará entre los campeones de ambas temporadas</p>';
+                return;
+            }
+            container.innerHTML = '<p class="text-center text-gray-500">Contenido de Superliga próximamente...</p>';
+        }
+
+        function loadFixture(div) {
+            currentFixtureDiv = div;
+            document.getElementById('fixture-btn-d1').className = div === 'd1' ? 
+                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
+                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
+            document.getElementById('fixture-btn-d2').className = div === 'd2' ? 
+                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
+                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
+
+            const matches = div === 'd1' ? m1 : m2;
+            const teams = div === 'd1' ? d1 : d2;
+            const container = document.getElementById('fixture-content');
+
+            if (matches.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-12">No hay fixture disponible aún</p>';
+                return;
+            }
+
+            const rounds = [...new Set(matches.map(m => m.round))].sort((a,b) => a - b);
+            
+            container.innerHTML = rounds.map(r => {
+                const roundMatches = matches.filter(m => m.round === r);
+                return `
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold mb-4 text-center bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-xl">
+                            Fecha ${r}
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${roundMatches.map(m => {
+                                const home = teams.find(t => t.id === m.homeTeam);
+                                const away = teams.find(t => t.id === m.awayTeam);
+                                if (!home || !away) return '';
+                                return `
+                                    <div class="bg-gray-50 rounded-xl p-4 border-2 ${m.played ? 'border-green-300' : 'border-gray-200'}">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-2 flex-1">
+                                                <img src="${home.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
+                                                <span class="font-semibold text-sm">${home.name}</span>
+                                            </div>
+                                            ${m.played ? 
+                                                `<div class="flex items-center gap-2 px-4">
+                                                    <span class="font-black text-xl">${m.homeScore}</span>
+                                                    <span class="text-gray-400">-</span>
+                                                    <span class="font-black text-xl">${m.awayScore}</span>
+                                                </div>` :
+                                                `<div class="px-4"><span class="text-gray-400">vs</span></div>`
+                                            }
+                                            <div class="flex items-center gap-2 flex-1 justify-end">
+                                                <span class="font-semibold text-sm text-right">${away.name}</span>
+                                                <img src="${away.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showSection(section) {
+            ['home', 'tabla', 'estadisticas', 'copa-colombia', 'superliga', 'grabaciones', 'x4ideal', 'fixture'].forEach(s => {
+                document.getElementById(s + '-section').classList.remove('active');
+                const btn = document.getElementById('btn-' + s);
+                if (btn) btn.classList.remove('nav-btn-active');
+            });
+            
+            document.getElementById(section + '-section').classList.add('active');
+            const btn = document.getElementById('btn-' + section);
+            if (btn) btn.classList.add('nav-btn-active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        window.onload = () => iniciarSupabase();
+    </script>
+</body>
+</html>
