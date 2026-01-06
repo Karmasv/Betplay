@@ -374,99 +374,114 @@
         </div>
     </footer>
 
-    <script>
-        let supabase, d1=[], d2=[], m1=[], m2=[], copa=null, superliga=null, currentFixtureDiv='d1';
+    <!-- REEMPLAZAR EL SCRIPT COMPLETO (al final del archivo) con este: -->
+<script>
+    let supabase, d1 = [], d2 = [], m1 = [], m2 = [], copa = null, superliga = null, currentFixtureDiv = 'd1';
 
-        // ============ FUNCIÓN ARREGLADA: showSection ============
-        function showSection(section) {
-            console.log('Cambiando a sección:', section);
-            
-            // Todas las secciones posibles
-            const allSections = ['home', 'tabla', 'estadisticas', 'copa-colombia', 'superliga', 'grabaciones', 'x4ideal', 'fixture'];
-            
-            // Ocultar todas las secciones
-            allSections.forEach(s => {
-                const element = document.getElementById(s + '-section');
-                if (element) {
-                    element.classList.remove('active');
-                }
-                
-                // Quitar clase activa de botones
-                const btn = document.getElementById('btn-' + s);
-                if (btn) {
-                    btn.classList.remove('nav-btn-active');
-                }
-            });
-            
-            // Mostrar la sección solicitada
-            const targetSection = document.getElementById(section + '-section');
-            if (targetSection) {
-                targetSection.classList.add('active');
+    // ============ FUNCIÓN CORREGIDA: showSection ============
+    function showSection(section) {
+        console.log('Cambiando a sección:', section);
+        
+        // Todas las secciones posibles
+        const allSections = ['home', 'tabla', 'estadisticas', 'copa-colombia', 'superliga', 'grabaciones', 'x4ideal', 'fixture'];
+        
+        // Ocultar todas las secciones
+        allSections.forEach(s => {
+            const element = document.getElementById(s + '-section');
+            if (element) {
+                element.classList.remove('active');
             }
-            
-            // Activar botón correspondiente
-            const targetBtn = document.getElementById('btn-' + section);
-            if (targetBtn) {
-                targetBtn.classList.add('nav-btn-active');
-            }
-            
-            // Scroll suave al inicio
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Quitar clase activa de todos los botones
+        document.querySelectorAll('.nav-btn-active').forEach(btn => {
+            btn.classList.remove('nav-btn-active');
+        });
+        
+        // Mostrar la sección solicitada
+        const targetSection = document.getElementById(section + '-section');
+        if (targetSection) {
+            targetSection.classList.add('active');
+        }
+        
+        // Activar botón correspondiente (si existe)
+        const targetBtn = document.getElementById('btn-' + section);
+        if (targetBtn) {
+            targetBtn.classList.add('nav-btn-active');
+        }
+        
+        // Scroll suave al inicio
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        menu.classList.toggle('hidden');
+        icon.textContent = menu.classList.contains('hidden') ? '☰' : '✕';
+    }
+
+    function mostrarConfig() {
+        // Cargar valores guardados si existen
+        const savedUrl = localStorage.getItem('supabase_url');
+        const savedKey = localStorage.getItem('supabase_key');
+        
+        if (savedUrl) document.getElementById('supabase-url').value = savedUrl;
+        if (savedKey) document.getElementById('supabase-key').value = savedKey;
+        
+        document.getElementById('config-modal').style.display = 'flex';
+    }
+
+    function cerrarConfig() {
+        document.getElementById('config-modal').style.display = 'none';
+    }
+
+    async function guardarConfig() {
+        const url = document.getElementById('supabase-url').value.trim();
+        const key = document.getElementById('supabase-key').value.trim();
+        if (!url || !key) return alert('Completa todos los campos');
+        
+        localStorage.setItem('supabase_url', url);
+        localStorage.setItem('supabase_key', key);
+        cerrarConfig();
+        await iniciarSupabase();
+        alert('✅ Configuración guardada');
+    }
+
+    async function iniciarSupabase() {
+        const url = localStorage.getItem('supabase_url');
+        const key = localStorage.getItem('supabase_key');
+        
+        if (!url || !key) {
+            mostrarConfig();
+            return;
         }
 
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
+        try {
+            supabase = window.supabase.createClient(url, key);
+            await cargarDatos();
+        } catch(e) {
+            console.error('Error:', e);
+            alert('Error de conexión con Supabase');
         }
+    }
 
-        function mostrarConfig() {
-            document.getElementById('config-modal').style.display = 'flex';
+    async function loadDB(key) {
+        try {
+            const { data, error } = await supabase
+                .from('liga_data')
+                .select('data')
+                .eq('id', key)
+                .single();
+            return error ? null : data?.data;
+        } catch(e) {
+            console.error('Error loading DB:', e);
+            return null;
         }
+    }
 
-        function cerrarConfig() {
-            document.getElementById('config-modal').style.display = 'none';
-        }
-
-        async function guardarConfig() {
-            const url = document.getElementById('supabase-url').value.trim();
-            const key = document.getElementById('supabase-key').value.trim();
-            if (!url || !key) return alert('Completa todos los campos');
-            
-            localStorage.setItem('supabase_url', url);
-            localStorage.setItem('supabase_key', key);
-            cerrarConfig();
-            await iniciarSupabase();
-            alert('✅ Configuración guardada');
-        }
-
-        async function iniciarSupabase() {
-            const url = localStorage.getItem('supabase_url');
-            const key = localStorage.getItem('supabase_key');
-            
-            if (!url || !key) {
-                mostrarConfig();
-                return;
-            }
-
-            try {
-                supabase = window.supabase.createClient(url, key);
-                await cargarDatos();
-            } catch(e) {
-                console.error('Error:', e);
-                alert('Error de conexión con Supabase');
-            }
-        }
-
-        async function loadDB(key) {
-            try {
-                const { data, error } = await supabase.from('liga_data').select('data').eq('id', key).single();
-                return error ? null : data?.data;
-            } catch(e) {
-                return null;
-            }
-        }
-
-        async function cargarDatos() {
+    async function cargarDatos() {
+        try {
             d1 = await loadDB('teams_d1') || [];
             d2 = await loadDB('teams_d2') || [];
             m1 = await loadDB('matches_d1') || [];
@@ -479,187 +494,232 @@
             actualizarCopa();
             actualizarSuperliga();
             loadFixture('d1');
+        } catch(e) {
+            console.error('Error cargando datos:', e);
         }
+    }
 
-        function actualizarHome() {
-            document.getElementById('total-teams-d1').textContent = d1.length;
-            document.getElementById('total-teams-d2').textContent = d2.length;
-            const totalGoles = [...m1, ...m2].filter(m => m.played).reduce((sum, m) => sum + (m.homeScore || 0) + (m.awayScore || 0), 0);
-            document.getElementById('total-goals').textContent = totalGoles;
-        }
+    function actualizarHome() {
+        document.getElementById('total-teams-d1').textContent = d1.length;
+        document.getElementById('total-teams-d2').textContent = d2.length;
+        const totalGoles = [...m1, ...m2]
+            .filter(m => m && m.played)
+            .reduce((sum, m) => sum + (m.homeScore || 0) + (m.awayScore || 0), 0);
+        document.getElementById('total-goals').textContent = totalGoles;
+    }
 
-        function actualizarTablas() {
-            ['d1', 'd2'].forEach(div => {
-                const teams = div === 'd1' ? [...d1] : [...d2];
-                teams.sort((a,b) => b.points - a.points || b.gd - a.gd || b.gf - a.gf);
-                
-                const tbody = document.getElementById('standings-body-' + div);
-                tbody.innerHTML = teams.map((t, i) => `
-                    <tr class="border-b hover:bg-gray-50 transition-colors">
-                        <td class="p-4 font-bold">${i + 1}</td>
-                        <td class="p-4">
-                            <div class="flex items-center gap-3">
-                                <img src="${t.shield}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100'">
-                                <span class="font-semibold">${t.name}</span>
-                            </div>
-                        </td>
-                        <td class="p-4 text-center">${t.played}</td>
-                        <td class="p-4 text-center">${t.won}</td>
-                        <td class="p-4 text-center">${t.drawn}</td>
-                        <td class="p-4 text-center">${t.lost}</td>
-                        <td class="p-4 text-center font-semibold">${t.gf}</td>
-                        <td class="p-4 text-center font-semibold">${t.ga}</td>
-                        <td class="p-4 text-center ${t.gd >= 0 ? 'text-green-600' : 'text-red-600'}">${t.gd >= 0 ? '+' : ''}${t.gd}</td>
-                        <td class="p-4 text-center font-black text-lg ${div === 'd1' ? 'text-green-600' : 'text-orange-600'}">${t.points}</td>
-                    </tr>
-                `).join('');
-            });
-        }
-
-        function actualizarCopa() {
-            const container = document.getElementById('copa-bracket');
-            if (!copa) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">El bracket de la Copa Colombia se generará después de la Fecha 5</p>';
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="bracket-champions">
-                    <div class="bracket-side">
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Octavos</div>
-                            ${renderCopaMatches(copa.octavos.slice(0, 4))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Cuartos</div>
-                            ${renderCopaMatches(copa.cuartos.slice(0, 2))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Semifinal</div>
-                            ${renderCopaMatch(copa.semifinales[0])}
-                        </div>
+    function actualizarTablas() {
+        // División 1
+        const teamsD1 = [...d1].sort((a,b) => 
+            b.points - a.points || b.gd - a.gd || b.gf - a.gf
+        );
+        
+        const tbodyD1 = document.getElementById('standings-body-d1');
+        tbodyD1.innerHTML = teamsD1.map((t, i) => `
+            <tr class="border-b hover:bg-gray-50 transition-colors">
+                <td class="p-4 font-bold">${i + 1}</td>
+                <td class="p-4">
+                    <div class="flex items-center gap-3">
+                        <img src="${t.shield}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100'">
+                        <span class="font-semibold">${t.name}</span>
                     </div>
-                    <div class="bracket-final">
-                        <div class="bracket-round-title">🏆 FINAL</div>
-                        ${renderCopaMatch(copa.final, true)}
+                </td>
+                <td class="p-4 text-center">${t.played || 0}</td>
+                <td class="p-4 text-center">${t.won || 0}</td>
+                <td class="p-4 text-center">${t.drawn || 0}</td>
+                <td class="p-4 text-center">${t.lost || 0}</td>
+                <td class="p-4 text-center font-semibold">${t.gf || 0}</td>
+                <td class="p-4 text-center font-semibold">${t.ga || 0}</td>
+                <td class="p-4 text-center ${t.gd >= 0 ? 'text-green-600' : 'text-red-600'}">${t.gd >= 0 ? '+' : ''}${t.gd || 0}</td>
+                <td class="p-4 text-center font-black text-lg text-green-600">${t.points || 0}</td>
+            </tr>
+        `).join('');
+        
+        // División 2
+        const teamsD2 = [...d2].sort((a,b) => 
+            b.points - a.points || b.gd - a.gd || b.gf - a.gf
+        );
+        
+        const tbodyD2 = document.getElementById('standings-body-d2');
+        tbodyD2.innerHTML = teamsD2.map((t, i) => `
+            <tr class="border-b hover:bg-gray-50 transition-colors">
+                <td class="p-4 font-bold">${i + 1}</td>
+                <td class="p-4">
+                    <div class="flex items-center gap-3">
+                        <img src="${t.shield}" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/100'">
+                        <span class="font-semibold">${t.name}</span>
                     </div>
-                    <div class="bracket-side">
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Semifinal</div>
-                            ${renderCopaMatch(copa.semifinales[1])}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Cuartos</div>
-                            ${renderCopaMatches(copa.cuartos.slice(2, 4))}
-                        </div>
-                        <div class="bracket-round">
-                            <div class="bracket-round-title">Octavos</div>
-                            ${renderCopaMatches(copa.octavos.slice(4, 8))}
-                        </div>
+                </td>
+                <td class="p-4 text-center">${t.played || 0}</td>
+                <td class="p-4 text-center">${t.won || 0}</td>
+                <td class="p-4 text-center">${t.drawn || 0}</td>
+                <td class="p-4 text-center">${t.lost || 0}</td>
+                <td class="p-4 text-center font-semibold">${t.gf || 0}</td>
+                <td class="p-4 text-center font-semibold">${t.ga || 0}</td>
+                <td class="p-4 text-center ${t.gd >= 0 ? 'text-green-600' : 'text-red-600'}">${t.gd >= 0 ? '+' : ''}${t.gd || 0}</td>
+                <td class="p-4 text-center font-black text-lg text-orange-600">${t.points || 0}</td>
+            </tr>
+        `).join('');
+    }
+
+    function actualizarCopa() {
+        const container = document.getElementById('copa-bracket');
+        if (!copa) {
+            container.innerHTML = '<p class="text-center text-gray-500 py-12">El bracket de la Copa Colombia se generará después de la Fecha 5</p>';
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="bracket-champions">
+                <div class="bracket-side">
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Octavos</div>
+                        ${renderCopaMatches(copa.octavos?.slice(0, 4) || [])}
+                    </div>
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Cuartos</div>
+                        ${renderCopaMatches(copa.cuartos?.slice(0, 2) || [])}
+                    </div>
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Semifinal</div>
+                        ${renderCopaMatch(copa.semifinales?.[0])}
                     </div>
                 </div>
-            `;
+                <div class="bracket-final">
+                    <div class="bracket-round-title">🏆 FINAL</div>
+                    ${renderCopaMatch(copa.final, true)}
+                </div>
+                <div class="bracket-side">
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Semifinal</div>
+                        ${renderCopaMatch(copa.semifinales?.[1])}
+                    </div>
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Cuartos</div>
+                        ${renderCopaMatches(copa.cuartos?.slice(2, 4) || [])}
+                    </div>
+                    <div class="bracket-round">
+                        <div class="bracket-round-title">Octavos</div>
+                        ${renderCopaMatches(copa.octavos?.slice(4, 8) || [])}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderCopaMatches(matches) {
+        return matches.map(m => renderCopaMatch(m)).join('');
+    }
+
+    function renderCopaMatch(match, isFinal = false) {
+        if (!match || !match.team1 || !match.team2) {
+            return '<div class="bracket-match"><p class="text-xs text-gray-400 text-center py-2">Por definir</p></div>';
+        }
+        
+        const winner1 = match.played && match.score1 > match.score2;
+        const winner2 = match.played && match.score2 > match.score1;
+        
+        return `
+            <div class="bracket-match ${isFinal ? 'bracket-final-match' : ''}">
+                <div class="bracket-team ${winner1 ? 'winner' : ''}">
+                    <img src="${match.team1.shield || 'https://via.placeholder.com/50'}" 
+                         onerror="this.src='https://via.placeholder.com/50'">
+                    <span class="bracket-team-name">${match.team1.name || 'Equipo'}</span>
+                    ${match.played ? `<span class="bracket-score">${match.score1 || 0}</span>` : ''}
+                </div>
+                <div class="bracket-team ${winner2 ? 'winner' : ''}">
+                    <img src="${match.team2.shield || 'https://via.placeholder.com/50'}" 
+                         onerror="this.src='https://via.placeholder.com/50'">
+                    <span class="bracket-team-name">${match.team2.name || 'Equipo'}</span>
+                    ${match.played ? `<span class="bracket-score">${match.score2 || 0}</span>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function actualizarSuperliga() {
+        const container = document.getElementById('superliga-bracket');
+        if (!superliga) {
+            container.innerHTML = '<p class="text-center text-gray-500 py-12">La Superliga se jugará entre los campeones de ambas temporadas</p>';
+            return;
+        }
+        container.innerHTML = '<p class="text-center text-gray-500">Contenido de Superliga próximamente...</p>';
+    }
+
+    function loadFixture(div) {
+        currentFixtureDiv = div;
+        
+        // Actualizar botones
+        const btnD1 = document.getElementById('fixture-btn-d1');
+        const btnD2 = document.getElementById('fixture-btn-d2');
+        
+        btnD1.className = div === 'd1' ? 
+            'px-6 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700' : 
+            'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
+        
+        btnD2.className = div === 'd2' ? 
+            'px-6 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700' : 
+            'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
+
+        const matches = div === 'd1' ? m1 : m2;
+        const teams = div === 'd1' ? d1 : d2;
+        const container = document.getElementById('fixture-content');
+
+        if (!matches || matches.length === 0) {
+            container.innerHTML = '<p class="text-center text-gray-500 py-12">No hay fixture disponible aún</p>';
+            return;
         }
 
-        function renderCopaMatches(matches) {
-            return matches.map(m => renderCopaMatch(m)).join('');
-        }
-
-        function renderCopaMatch(match, isFinal = false) {
-            if (!match || !match.team1 || !match.team2) return '<div class="bracket-match"><p class="text-xs text-gray-400 text-center py-2">Por definir</p></div>';
-            
-            const winner1 = match.played && match.score1 > match.score2;
-            const winner2 = match.played && match.score2 > match.score1;
-            
+        const rounds = [...new Set(matches.map(m => m.round))].sort((a,b) => a - b);
+        
+        container.innerHTML = rounds.map(r => {
+            const roundMatches = matches.filter(m => m.round === r);
             return `
-                <div class="bracket-match">
-                    <div class="bracket-team ${winner1 ? 'winner' : ''}">
-                        <img src="${match.team1.shield}" onerror="this.src='https://via.placeholder.com/50'">
-                        <span class="bracket-team-name">${match.team1.name}</span>
-                        ${match.played ? `<span class="bracket-score">${match.score1}</span>` : ''}
-                    </div>
-                    <div class="bracket-team ${winner2 ? 'winner' : ''}">
-                        <img src="${match.team2.shield}" onerror="this.src='https://via.placeholder.com/50'">
-                        <span class="bracket-team-name">${match.team2.name}</span>
-                        ${match.played ? `<span class="bracket-score">${match.score2}</span>` : ''}
-                    </div>
-                </div>
-            `;
-        }
-
-        function actualizarSuperliga() {
-            const container = document.getElementById('superliga-bracket');
-            if (!superliga) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">La Superliga se jugará entre los campeones de ambas temporadas</p>';
-                return;
-            }
-            container.innerHTML = '<p class="text-center text-gray-500">Contenido de Superliga próximamente...</p>';
-        }
-
-        function loadFixture(div) {
-            currentFixtureDiv = div;
-            document.getElementById('fixture-btn-d1').className = div === 'd1' ? 
-                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
-                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
-            document.getElementById('fixture-btn-d2').className = div === 'd2' ? 
-                'px-6 py-3 bg-green-600 text-white rounded-xl font-bold' : 
-                'px-6 py-3 bg-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-400';
-
-            const matches = div === 'd1' ? m1 : m2;
-            const teams = div === 'd1' ? d1 : d2;
-            const container = document.getElementById('fixture-content');
-
-            if (matches.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-500 py-12">No hay fixture disponible aún</p>';
-                return;
-            }
-
-            const rounds = [...new Set(matches.map(m => m.round))].sort((a,b) => a - b);
-            
-            container.innerHTML = rounds.map(r => {
-                const roundMatches = matches.filter(m => m.round === r);
-                return `
-                    <div class="mb-8">
-                        <h3 class="text-2xl font-bold mb-4 text-center bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-xl">
-                            Fecha ${r}
-                        </h3>
-                        <div class="grid md:grid-cols-2 gap-4">
-                            ${roundMatches.map(m => {
-                                const home = teams.find(t => t.id === m.homeTeam);
-                                const away = teams.find(t => t.id === m.awayTeam);
-                                if (!home || !away) return '';
-                                return `
-                                    <div class="bg-gray-50 rounded-xl p-4 border-2 ${m.played ? 'border-green-300' : 'border-gray-200'}">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex items-center gap-2 flex-1">
-                                                <img src="${home.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
-                                                <span class="font-semibold text-sm">${home.name}</span>
-                                            </div>
-                                            ${m.played ? 
-                                                `<div class="flex items-center gap-2 px-4">
-                                                    <span class="font-black text-xl">${m.homeScore}</span>
-                                                    <span class="text-gray-400">-</span>
-                                                    <span class="font-black text-xl">${m.awayScore}</span>
-                                                </div>` :
-                                                `<div class="px-4"><span class="text-gray-400">vs</span></div>`
-                                            }
-                                            <div class="flex items-center gap-2 flex-1 justify-end">
-                                                <span class="font-semibold text-sm text-right">${away.name}</span>
-                                                <img src="${away.shield}" class="w-8 h-8" onerror="this.src='https://via.placeholder.com/50'">
-                                            </div>
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-center bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-xl">
+                        Fecha ${r}
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${roundMatches.map(m => {
+                            const home = teams.find(t => t.id === m.homeTeam);
+                            const away = teams.find(t => t.id === m.awayTeam);
+                            if (!home || !away) return '';
+                            return `
+                                <div class="bg-gray-50 rounded-xl p-4 border-2 ${m.played ? 'border-green-300' : 'border-gray-200'}">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2 flex-1">
+                                            <img src="${home.shield || 'https://via.placeholder.com/50'}" 
+                                                 class="w-8 h-8" 
+                                                 onerror="this.src='https://via.placeholder.com/50'">
+                                            <span class="font-semibold text-sm">${home.name}</span>
+                                        </div>
+                                        ${m.played ? 
+                                            `<div class="flex items-center gap-2 px-4">
+                                                <span class="font-black text-xl">${m.homeScore || 0}</span>
+                                                <span class="text-gray-400">-</span>
+                                                <span class="font-black text-xl">${m.awayScore || 0}</span>
+                                            </div>` :
+                                            `<div class="px-4"><span class="text-gray-400">vs</span></div>`
+                                        }
+                                        <div class="flex items-center gap-2 flex-1 justify-end">
+                                            <span class="font-semibold text-sm text-right">${away.name}</span>
+                                            <img src="${away.shield || 'https://via.placeholder.com/50'}" 
+                                                 class="w-8 h-8" 
+                                                 onerror="this.src='https://via.placeholder.com/50'">
                                         </div>
                                     </div>
-                                `;
-                            }).join('')}
-                        </div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
-                `;
-            }).join('');
-        }
+                </div>
+            `;
+        }).join('');
+    }
 
-        window.onload = () => {
-            iniciarSupabase();
-        };
-    </script>
+    window.onload = () => {
+        iniciarSupabase();
+    };
+</script>
 </body>
 </html>
