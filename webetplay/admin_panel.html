@@ -80,191 +80,267 @@
         </div>
     </div>
 
-    <script>
-        let supabase = null;
+    <!-- REEMPLAZAR EL SCRIPT COMPLETO con este: -->
+<script>
+    let supabase = null;
+    let d1 = [], d2 = []; // Definir las variables que faltaban
+    
+    function iniciarPanel() {
+        const url = document.getElementById('supabase-url').value.trim();
+        const key = document.getElementById('supabase-key').value.trim();
         
-        function iniciarPanel() {
-            const url = document.getElementById('supabase-url').value;
-            const key = document.getElementById('supabase-key').value;
+        if (!url || !key) {
+            alert('Completa ambos campos');
+            return;
+        }
+        
+        // Guardar en localStorage
+        localStorage.setItem('supabase_url', url);
+        localStorage.setItem('supabase_key', key);
+        
+        // Iniciar
+        conectarSupabase();
+    }
+    
+    async function conectarSupabase() {
+        const url = localStorage.getItem('supabase_url');
+        const key = localStorage.getItem('supabase_key');
+        
+        if (!url || !key) return;
+        
+        try {
+            supabase = window.supabase.createClient(url, key);
             
-            if (!url || !key) {
-                alert('Completa ambos campos');
+            // Ocultar setup, mostrar panel
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            
+            // Cargar equipos
+            await cargarEquiposAdmin();
+            
+        } catch (error) {
+            alert('Error conectando: ' + error.message);
+        }
+    }
+    
+    async function cargarEquiposDB() {
+        try {
+            // Cargar equipos D1
+            const { data: dataD1, error: errorD1 } = await supabase
+                .from('liga_data')
+                .select('data')
+                .eq('id', 'teams_d1')
+                .single();
+                
+            // Cargar equipos D2
+            const { data: dataD2, error: errorD2 } = await supabase
+                .from('liga_data')
+                .select('data')
+                .eq('id', 'teams_d2')
+                .single();
+            
+            d1 = dataD1?.data || [];
+            d2 = dataD2?.data || [];
+            
+            return { d1, d2 };
+        } catch (error) {
+            console.error('Error cargando equipos:', error);
+            return { d1: [], d2: [] };
+        }
+    }
+    
+    async function agregarEquipo(division) {
+        const nombreId = division === 'D1' ? 'nombre-d1' : 'nombre-d2';
+        const escudoId = division === 'D1' ? 'escudo-d1' : 'escudo-d2';
+        
+        const nombre = document.getElementById(nombreId).value.trim();
+        const escudo = document.getElementById(escudoId).value.trim() || 'https://via.placeholder.com/150';
+        
+        if (!nombre) {
+            alert('Ingresa un nombre para el equipo');
+            return;
+        }
+        
+        // Cargar equipos actuales
+        const equiposActuales = await cargarEquiposDB();
+        const equipos = division === 'D1' ? equiposActuales.d1 : equiposActuales.d2;
+        
+        const equipoId = nombre.toLowerCase().replace(/\s+/g, '_');
+        
+        // Verificar si ya existe
+        if (equipos.some(e => e.id === equipoId)) {
+            alert('⚠️ Ya existe un equipo con ese nombre');
+            return;
+        }
+        
+        const nuevoEquipo = {
+            id: equipoId,
+            name: nombre,
+            shield: escudo,
+            played: 0,
+            won: 0,
+            drawn: 0,
+            lost: 0,
+            gf: 0,
+            ga: 0,
+            gd: 0,
+            points: 0
+        };
+        
+        try {
+            const key = 'teams_' + division.toLowerCase();
+            const { error } = await supabase
+                .from('liga_data')
+                .upsert({
+                    id: key,
+                    data: [...equipos, nuevoEquipo],
+                    updated_at: new Date().toISOString()
+                }, {
+                    onConflict: 'id'
+                });
+            
+            if (error) throw error;
+            
+            // Actualizar variables locales
+            if (division === 'D1') {
+                d1.push(nuevoEquipo);
+            } else {
+                d2.push(nuevoEquipo);
+            }
+            
+            // Limpiar campos
+            document.getElementById(nombreId).value = '';
+            document.getElementById(escudoId).value = '';
+            
+            // Recargar lista
+            await cargarEquiposAdmin();
+            
+            alert(`✅ Equipo "${nombre}" agregado a ${division}`);
+            
+        } catch (error) {
+            alert('Error: ' + error.message);
+            console.error(error);
+        }
+    }
+    
+    async function cargarEquiposAdmin() {
+        try {
+            const { d1: equiposD1, d2: equiposD2 } = await cargarEquiposDB();
+            
+            const container = document.getElementById('lista-equipos-admin');
+            
+            if (equiposD1.length === 0 && equiposD2.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 col-span-2 py-8">No hay equipos registrados</p>';
                 return;
             }
             
-            // Guardar en localStorage
-            localStorage.setItem('supabase_url', url);
-            localStorage.setItem('supabase_key', key);
+            container.innerHTML = '';
             
-            // Iniciar
-            conectarSupabase();
-        }
-        
-        async function conectarSupabase() {
-            const url = localStorage.getItem('supabase_url');
-            const key = localStorage.getItem('supabase_key');
-            
-            if (!url || !key) return;
-            
-            try {
-                supabase = window.supabase.createClient(url, key);
-                
-                // Ocultar setup, mostrar panel
-                document.getElementById('setup-screen').classList.add('hidden');
-                document.getElementById('admin-panel').classList.remove('hidden');
-                
-                // Cargar equipos
-                await cargarEquiposAdmin();
-                
-            } catch (error) {
-                alert('Error conectando: ' + error.message);
-            }
-        }
-        
-        async function agregarEquipo(division) {
-            const nombreId = division === 'D1' ? 'nombre-d1' : 'nombre-d2';
-            const escudoId = division === 'D1' ? 'escudo-d1' : 'escudo-d2';
-            
-            const nombre = document.getElementById(nombreId).value.trim();
-            const escudo = document.getElementById(escudoId).value.trim() || 'https://via.placeholder.com/150';
-            
-            if (!nombre) {
-                alert('Ingresa un nombre para el equipo');
-                return;
-            }
-            
-            const equipoId = nombre.toLowerCase().replace(/\s+/g, '_');
-            const color1 = division === 'D1' ? '#10b981' : '#f59e0b';
-            const color2 = division === 'D1' ? '#059669' : '#d97706';
-            
-            try {
-                const { error } = await supabase
-                    .from('liga_data')
-                    .upsert({
-                        id: 'teams_' + division.toLowerCase(),
-                        data: [...(division === 'D1' ? d1 : d2), {
-                            id: equipoId,
-                            name: nombre,
-                            shield: escudo,
-                            played: 0,
-                            won: 0,
-                            drawn: 0,
-                            lost: 0,
-                            gf: 0,
-                            ga: 0,
-                            gd: 0,
-                            points: 0
-                        }],
-                        updated_at: new Date().toISOString()
-                    }, {
-                        onConflict: 'id'
-                    });
-                
-                if (error) throw error;
-                
-                // Limpiar campos
-                document.getElementById(nombreId).value = '';
-                document.getElementById(escudoId).value = '';
-                
-                // Recargar lista
-                await cargarEquiposAdmin();
-                
-                alert(`✅ Equipo "${nombre}" agregado a ${division}`);
-                
-            } catch (error) {
-                alert('Error: ' + error.message);
-            }
-        }
-        
-        async function cargarEquiposAdmin() {
-            try {
-                // Cargar equipos D1
-                const { data: dataD1, error: errorD1 } = await supabase
-                    .from('liga_data')
-                    .select('data')
-                    .eq('id', 'teams_d1')
-                    .single();
-                    
-                const { data: dataD2, error: errorD2 } = await supabase
-                    .from('liga_data')
-                    .select('data')
-                    .eq('id', 'teams_d2')
-                    .single();
-                
-                const equiposD1 = (dataD1?.data || []);
-                const equiposD2 = (dataD2?.data || []);
-                const todosEquipos = [...equiposD1, ...equiposD2];
-                
-                const container = document.getElementById('lista-equipos-admin');
-                container.innerHTML = todosEquipos.map(equipo => `
+            // Mostrar equipos D1
+            equiposD1.forEach(equipo => {
+                container.innerHTML += `
                     <div class="border p-4 rounded flex justify-between items-center">
                         <div class="flex items-center gap-3">
                             <img src="${equipo.shield}" class="w-10 h-10 rounded" 
                                  onerror="this.src='https://via.placeholder.com/100'">
                             <div>
                                 <p class="font-bold">${equipo.name}</p>
-                                <span class="text-sm ${equiposD1.includes(equipo) ? 'text-green-600' : 'text-orange-600'}">
-                                    ${equiposD1.includes(equipo) ? 'D1' : 'D2'}
+                                <span class="text-sm text-green-600">
+                                    D1 • PJ: ${equipo.played} • Pts: ${equipo.points}
                                 </span>
                             </div>
                         </div>
-                        <button onclick="eliminarEquipo('${equipo.id}', '${equiposD1.includes(equipo) ? 'D1' : 'D2'}')" 
-                                class="text-red-600 hover:text-red-800">
-                            🗑️
+                        <button onclick="eliminarEquipo('${equipo.id}', 'D1')" 
+                                class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
+                            🗑️ Eliminar
                         </button>
                     </div>
-                `).join('');
-                
-            } catch (error) {
-                console.error('Error cargando equipos:', error);
-            }
-        }
-        
-        async function eliminarEquipo(equipoId, division) {
-            if (!confirm('¿Eliminar este equipo?')) return;
+                `;
+            });
             
-            try {
-                const key = 'teams_' + division.toLowerCase();
-                const { data, error } = await supabase
-                    .from('liga_data')
-                    .select('data')
-                    .eq('id', key)
-                    .single();
-                
-                if (error) throw error;
-                
-                const equipos = data.data || [];
-                const nuevosEquipos = equipos.filter(e => e.id !== equipoId);
-                
-                const { error: updateError } = await supabase
-                    .from('liga_data')
-                    .update({ 
-                        data: nuevosEquipos,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('id', key);
-                
-                if (updateError) throw updateError;
-                
-                await cargarEquiposAdmin();
-                alert('✅ Equipo eliminado');
-                
-            } catch (error) {
-                alert('Error: ' + error.message);
-            }
-        }
-        
-        // Auto-iniciar si hay configuración
-        window.onload = function() {
-            const url = localStorage.getItem('supabase_url');
-            const key = localStorage.getItem('supabase_key');
+            // Mostrar equipos D2
+            equiposD2.forEach(equipo => {
+                container.innerHTML += `
+                    <div class="border p-4 rounded flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <img src="${equipo.shield}" class="w-10 h-10 rounded" 
+                                 onerror="this.src='https://via.placeholder.com/100'">
+                            <div>
+                                <p class="font-bold">${equipo.name}</p>
+                                <span class="text-sm text-orange-600">
+                                    D2 • PJ: ${equipo.played} • Pts: ${equipo.points}
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="eliminarEquipo('${equipo.id}', 'D2')" 
+                                class="text-red-600 hover:text-red-800 px-3 py-1 rounded hover:bg-red-50">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                `;
+            });
             
-            if (url && key) {
-                document.getElementById('supabase-url').value = url;
-                document.getElementById('supabase-key').value = key;
-                conectarSupabase();
+        } catch (error) {
+            console.error('Error cargando equipos:', error);
+            container.innerHTML = '<p class="text-center text-red-500 col-span-2 py-8">Error cargando equipos</p>';
+        }
+    }
+    
+    async function eliminarEquipo(equipoId, division) {
+        if (!confirm(`¿Estás seguro de eliminar este equipo de ${division}?`)) return;
+        
+        try {
+            const key = 'teams_' + division.toLowerCase();
+            
+            // Cargar equipos actuales
+            const { data, error: fetchError } = await supabase
+                .from('liga_data')
+                .select('data')
+                .eq('id', key)
+                .single();
+            
+            if (fetchError) throw fetchError;
+            
+            const equipos = data.data || [];
+            const nuevosEquipos = equipos.filter(e => e.id !== equipoId);
+            
+            const { error: updateError } = await supabase
+                .from('liga_data')
+                .update({ 
+                    data: nuevosEquipos,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', key);
+            
+            if (updateError) throw updateError;
+            
+            // Actualizar variables locales
+            if (division === 'D1') {
+                d1 = d1.filter(e => e.id !== equipoId);
+            } else {
+                d2 = d2.filter(e => e.id !== equipoId);
             }
-        };
-    </script>
+            
+            await cargarEquiposAdmin();
+            alert('✅ Equipo eliminado correctamente');
+            
+        } catch (error) {
+            alert('Error: ' + error.message);
+            console.error(error);
+        }
+    }
+    
+    // Auto-iniciar si hay configuración
+    window.onload = function() {
+        const url = localStorage.getItem('supabase_url');
+        const key = localStorage.getItem('supabase_key');
+        
+        if (url && key) {
+            document.getElementById('supabase-url').value = url;
+            document.getElementById('supabase-key').value = key;
+            conectarSupabase();
+        }
+    };
+</script>
 </body>
 </html>
