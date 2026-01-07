@@ -39,13 +39,6 @@
             
             <div id="login-status" class="mt-4 text-sm hidden"></div>
             
-            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p class="text-sm text-blue-800 font-medium">👑 Administradores autorizados:</p>
-                <div class="mt-2 text-xs text-blue-600 font-mono space-y-1">
-                    <div>• 795019534636810291</div>
-                    <div>• 1241394837349994567</div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -128,9 +121,6 @@
                 </button>
                 <button onclick="mostrarSeccion('partidos')" id="tab-partidos" class="px-6 py-3 rounded-lg font-bold flex items-center gap-2">
                     <i class="fas fa-futbol"></i> Partidos
-                </button>
-                <button onclick="mostrarSeccion('admins')" id="tab-admins" class="px-6 py-3 rounded-lg font-bold flex items-center gap-2">
-                    <i class="fas fa-crown"></i> Admins
                 </button>
             </div>
 
@@ -327,46 +317,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Sección Administradores (oculta inicialmente) -->
-            <div id="seccion-admins" class="space-y-6 hidden">
-                <div class="bg-white rounded-xl shadow-lg p-6">
-                    <h2 class="text-2xl font-black mb-4 flex items-center gap-2">
-                        <i class="fas fa-user-shield"></i> Gestión de Administradores
-                    </h2>
-                    
-                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
-                        <p class="font-bold text-blue-800 flex items-center gap-2">
-                            <i class="fas fa-id-card"></i> Tu información:
-                        </p>
-                        <div class="mt-2 space-y-1">
-                            <p><span class="font-medium">ID de Discord:</span> <span id="mi-id-discord" class="font-mono bg-white p-2 rounded inline-block"></span></p>
-                            <p><span class="font-medium">Nombre:</span> <span id="mi-nombre-discord" class="font-mono bg-white p-2 rounded inline-block"></span></p>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-6">
-                        <p class="text-gray-700 mb-3 font-medium">Agregar nuevo administrador:</p>
-                        <div class="flex gap-2">
-                            <input type="text" id="nuevo-admin-id" placeholder="ID de Discord (ej: 123456789012345678)" 
-                                   class="flex-1 px-4 py-2 border rounded-lg">
-                            <button onclick="agregarAdmin()" class="bg-green-600 text-white font-bold px-4 py-2 rounded-lg hover:bg-green-700">
-                                <i class="fas fa-plus mr-2"></i>Agregar
-                            </button>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-2">El usuario deberá iniciar sesión con Discord para acceder al panel.</p>
-                    </div>
-                    
-                    <div>
-                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
-                            <i class="fas fa-crown"></i> Administradores actuales:
-                        </h3>
-                        <div id="lista-admins" class="space-y-3">
-                            <p class="text-gray-500 text-center py-8">Cargando administradores...</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -401,12 +351,11 @@
 
     <script>
         // ============ VARIABLES GLOBALES ============
-        let supabase = null;
+        let supabase = null;  // <-- SOLO UNA VEZ!
         let currentUser = null;
         let equipos = [];
         let jugadores = [];
         let partidos = [];
-        let adminUsers = [];
         let configLoaded = false;
 
         // ============ INICIALIZACIÓN ============
@@ -433,61 +382,34 @@
             // Si no hay sesión válida, mostrar login
             showScreen('login');
             
-            // Configurar botón de Discord
-            document.getElementById('discord-login-btn').addEventListener('click', () => {
-                // En producción, esto redirige al backend de autenticación
-                // Por ahora, simulamos un login exitoso para pruebas
-                simularLoginDiscord();
-            });
+            // Configurar botón de Discord (REAL)
+            document.getElementById('discord-login-btn').addEventListener('click', iniciarLoginDiscord);
         });
 
-        // ============ AUTENTICACIÓN DISCORD ============
-        async function simularLoginDiscord() {
-            // Esto es una SIMULACIÓN - En producción usarías OAuth2 real
-            showStatus('login-status', '🔄 Conectando con Discord...', 'blue');
+        // ============ AUTENTICACIÓN DISCORD REAL ============
+        async function iniciarLoginDiscord() {
+            // URL de tu backend - AJUSTA ESTO A TU DOMINIO
+            // Para desarrollo local:
+            const BACKEND_URL = 'https://betplay-mu.vercel.app/admin_panel.html';
+            // Para producción (Vercel):
+            // const BACKEND_URL = 'https://tu-dominio.vercel.app';
             
-            // Simular delay de conexión
-            setTimeout(async () => {
-                // Usuario de prueba (deberías reemplazar esto con OAuth2 real)
-                const mockUser = {
-                    id: '795019534636810291',
-                    username: 'AdminDemo',
-                    discriminator: '0001',
-                    avatar: 'https://cdn.discordapp.com/embed/avatars/0.png'
-                };
-                
-                // Lista de administradores autorizados
-                const authorizedAdmins = [
-                    '795019534636810291',
-                    '1241394837349994567'
-                ];
-                
-                // Verificar si está autorizado
-                if (!authorizedAdmins.includes(mockUser.id)) {
-                    showStatus('login-status', '❌ No tienes permisos de administrador', 'red');
-                    return;
-                }
-                
-                // Guardar sesión
-                currentUser = mockUser;
-                localStorage.setItem('admin_session', JSON.stringify({
-                    user: mockUser,
-                    timestamp: Date.now()
-                }));
-                
-                showStatus('login-status', '✅ Sesión iniciada correctamente', 'green');
-                
-                // Actualizar UI
-                document.getElementById('user-info').textContent = 
-                    `${mockUser.username}#${mockUser.discriminator}`;
-                document.getElementById('mi-id-discord').textContent = mockUser.id;
-                document.getElementById('mi-nombre-discord').textContent = 
-                    `${mockUser.username}#${mockUser.discriminator}`;
-                
-                // Mostrar pantalla de configuración
-                setTimeout(() => showScreen('config'), 1000);
-                
-            }, 1500);
+            // Redirigir al backend para OAuth2 de Discord
+            window.location.href = `${BACKEND_URL}/auth/discord`;
+        }
+
+        // Función para manejar el callback después de Discord (si regresa con parámetros)
+        function verificarCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get('error');
+            
+            if (error === 'not_authorized') {
+                alert('❌ No tienes permisos de administrador');
+                logout();
+            } else if (error) {
+                alert('Error de autenticación: ' + error);
+                logout();
+            }
         }
 
         // ============ CONFIGURACIÓN SUPABASE ============
@@ -600,13 +522,11 @@
             document.getElementById('seccion-equipos').classList.add('hidden');
             document.getElementById('seccion-jugadores').classList.add('hidden');
             document.getElementById('seccion-partidos').classList.add('hidden');
-            document.getElementById('seccion-admins').classList.add('hidden');
             
             // Remover activo de todas las pestañas
             document.getElementById('tab-equipos').classList.remove('tab-active');
             document.getElementById('tab-jugadores').classList.remove('tab-active');
             document.getElementById('tab-partidos').classList.remove('tab-active');
-            document.getElementById('tab-admins').classList.remove('tab-active');
             
             // Mostrar sección y activar pestaña
             document.getElementById('seccion-' + seccion).classList.remove('hidden');
@@ -616,7 +536,6 @@
             if (seccion === 'equipos' && equipos.length === 0) cargarEquipos();
             if (seccion === 'jugadores' && jugadores.length === 0) cargarJugadores();
             if (seccion === 'partidos' && partidos.length === 0) cargarPartidos();
-            if (seccion === 'admins' && adminUsers.length === 0) cargarAdmins();
         }
 
         // ============ CARGA DE DATOS ============
@@ -654,23 +573,11 @@
                 if (errorPartidos) throw errorPartidos;
                 partidos = partidosData || [];
                 
-                // Cargar administradores
-                const { data: adminData, error: errorAdmin } = await supabase
-                    .from('liga_data')
-                    .select('data')
-                    .eq('id', 'admin_users')
-                    .single();
-                
-                if (!errorAdmin && adminData) {
-                    adminUsers = adminData.data || [];
-                }
-                
                 // Actualizar UI
                 mostrarEquipos();
                 cargarSelectEquipos();
                 mostrarJugadores();
                 mostrarPartidos();
-                mostrarAdmins();
                 
                 document.getElementById('sync-status').innerHTML = '🟢 Datos actualizados';
                 
@@ -1060,9 +967,6 @@
                 
                 if (error) throw error;
                 
-                // También deberías actualizar las estadísticas de los equipos aquí
-                // (eso sería más complejo y depende de tu estructura de datos)
-                
                 await cargarDatos();
                 
                 alert('✅ Resultado actualizado');
@@ -1164,118 +1068,7 @@
         }
 
         function filtrarPartidos(division) {
-            // Implementar filtrado por división
             alert(`Filtrando partidos de ${division === 'd1' ? 'División 1' : division === 'd2' ? 'División 2' : 'todas las divisiones'}`);
-            // En una implementación real, aquí filtrarías la lista de partidos
-        }
-
-        // ============ FUNCIONES PARA ADMINISTRADORES ============
-        async function agregarAdmin() {
-            const nuevoId = document.getElementById('nuevo-admin-id').value.trim();
-            
-            if (!nuevoId) {
-                alert('Ingresa un ID de Discord');
-                return;
-            }
-            
-            if (!/^\d{17,20}$/.test(nuevoId)) {
-                alert('ID de Discord inválido. Debe ser un número de 17-20 dígitos.');
-                return;
-            }
-            
-            if (adminUsers.includes(nuevoId)) {
-                alert('Este usuario ya es administrador');
-                return;
-            }
-            
-            try {
-                adminUsers.push(nuevoId);
-                
-                const { error } = await supabase
-                    .from('liga_data')
-                    .upsert({
-                        id: 'admin_users',
-                        data: adminUsers,
-                        updated_at: new Date().toISOString()
-                    });
-                
-                if (error) throw error;
-                
-                document.getElementById('nuevo-admin-id').value = '';
-                mostrarAdmins();
-                
-                alert('✅ Administrador agregado');
-                
-            } catch (error) {
-                console.error('Error agregando admin:', error);
-                alert('Error: ' + error.message);
-            }
-        }
-
-        async function eliminarAdmin(userId) {
-            if (userId === currentUser.id) {
-                alert('No puedes eliminar tu propio acceso');
-                return;
-            }
-            
-            if (!confirm('¿Estás seguro de eliminar a este administrador?')) {
-                return;
-            }
-            
-            try {
-                adminUsers = adminUsers.filter(id => id !== userId);
-                
-                const { error } = await supabase
-                    .from('liga_data')
-                    .upsert({
-                        id: 'admin_users',
-                        data: adminUsers,
-                        updated_at: new Date().toISOString()
-                    });
-                
-                if (error) throw error;
-                
-                mostrarAdmins();
-                
-                alert('✅ Administrador eliminado');
-                
-            } catch (error) {
-                console.error('Error eliminando admin:', error);
-                alert('Error: ' + error.message);
-            }
-        }
-
-        function mostrarAdmins() {
-            const container = document.getElementById('lista-admins');
-            if (!container) return;
-            
-            container.innerHTML = adminUsers.length > 0 ? adminUsers.map(userId => {
-                const esYo = userId === currentUser?.id;
-                
-                return `
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                                <i class="fas fa-user ${esYo ? 'text-blue-600' : 'text-gray-600'}"></i>
-                            </div>
-                            <div>
-                                <p class="font-mono text-gray-800">${userId}</p>
-                                ${esYo ? 
-                                    '<p class="text-xs text-blue-600 font-medium">(Tú)</p>' : 
-                                    '<p class="text-xs text-gray-500">ID de Discord</p>'
-                                }
-                            </div>
-                        </div>
-                        ${!esYo ? 
-                            `<button onclick="eliminarAdmin('${userId}')" 
-                                    class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
-                                <i class="fas fa-trash"></i>
-                            </button>` : 
-                            `<span class="text-blue-600 font-bold text-sm">Propietario</span>`
-                        }
-                    </div>
-                `;
-            }).join('') : '<p class="text-gray-500 text-center py-4">No hay administradores registrados</p>';
         }
 
         // ============ FUNCIONES AUXILIARES ============
@@ -1342,7 +1135,6 @@
 
         // ============ CARGA INICIAL DE DATOS ============
         async function cargarEquipos() {
-            // Cargar equipos si no están cargados
             if (equipos.length === 0 && supabase) {
                 try {
                     const { data, error } = await supabase
@@ -1358,7 +1150,6 @@
         }
 
         async function cargarJugadores() {
-            // Cargar jugadores si no están cargados
             if (jugadores.length === 0 && supabase) {
                 try {
                     const { data, error } = await supabase
@@ -1374,7 +1165,6 @@
         }
 
         async function cargarPartidos() {
-            // Cargar partidos si no están cargados
             if (partidos.length === 0 && supabase) {
                 try {
                     const { data, error } = await supabase
@@ -1389,24 +1179,10 @@
             }
         }
 
-        async function cargarAdmins() {
-            // Cargar administradores si no están cargados
-            if (adminUsers.length === 0 && supabase) {
-                try {
-                    const { data, error } = await supabase
-                        .from('liga_data')
-                        .select('data')
-                        .eq('id', 'admin_users')
-                        .single();
-                    
-                    if (!error && data) {
-                        adminUsers = data.data || [];
-                    }
-                } catch (error) {
-                    console.error('Error cargando administradores:', error);
-                }
-            }
-        }
+        // ============ VERIFICAR CALLBACK AL CARGAR ============
+        window.onload = function() {
+            verificarCallback();
+        };
     </script>
 </body>
 </html>
