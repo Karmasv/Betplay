@@ -386,7 +386,7 @@
         });
 
         async function iniciarLoginDiscord() {
-            // URL de tu backend EN VERCEL
+            // URL de tu backend EN VERCEL - CORREGIDA
             const BACKEND_URL = 'https://betplay-backend-2lzr77yzz-jareds-projects-02cda184.vercel.app';
             
             console.log('🎮 Iniciando login con Discord...');
@@ -400,6 +400,7 @@
         function verificarCallback() {
             const urlParams = new URLSearchParams(window.location.search);
             const error = urlParams.get('error');
+            const success = urlParams.get('success');
             
             if (error === 'not_authorized') {
                 alert('❌ No tienes permisos de administrador');
@@ -407,6 +408,9 @@
             } else if (error) {
                 alert('Error de autenticación: ' + error);
                 logout();
+            } else if (success) {
+                // Aquí manejarías el éxito si tu backend devuelve algo
+                console.log('Login exitoso');
             }
         }
 
@@ -483,6 +487,7 @@
             const key = localStorage.getItem('supabase_key');
             
             if (url && key) {
+                // CORRECTO: Asignar sin 'const' ni 'let'
                 supabase = window.supabase.createClient(url, key);
                 configLoaded = true;
                 document.getElementById('sync-status').innerHTML = '🟢 Conectado';
