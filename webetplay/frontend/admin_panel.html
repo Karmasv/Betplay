@@ -351,7 +351,7 @@
 
     <script>
         // ============ VARIABLES GLOBALES ============
-        let supabase = null;  // <-- SOLO UNA VEZ!
+        let supabase = null;  // <-- SOLO ESTA LÍNEA!
         let currentUser = null;
         let equipos = [];
         let jugadores = [];
@@ -388,17 +388,27 @@
 
         // ============ AUTENTICACIÓN DISCORD REAL ============
         async function iniciarLoginDiscord() {
-            // URL de tu backend - AJUSTA ESTO A TU DOMINIO
-            // Para desarrollo local:
-            const BACKEND_URL = 'https://betplay-mu.vercel.app/admin_panel.html';
-            // Para producción (Vercel):
-            // const BACKEND_URL = 'https://tu-dominio.vercel.app';
+            // Para Codespaces: Reemplaza el puerto 8080 por 3000
+            let backendUrl;
+            
+            if (window.location.hostname.includes('github.dev')) {
+                // Estamos en GitHub Codespaces
+                backendUrl = window.location.origin.replace('8080', '3000');
+            } else if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                // Desarrollo local
+                backendUrl = 'http://localhost:3000';
+            } else {
+                // Producción (Vercel) - AJUSTA ESTO
+                backendUrl = 'https://betplay-mu.vercel.app';
+            }
+            
+            console.log('Redirigiendo a:', `${backendUrl}/auth/discord`);
             
             // Redirigir al backend para OAuth2 de Discord
-            window.location.href = `${BACKEND_URL}/auth/discord`;
+            window.location.href = `${backendUrl}/auth/discord`;
         }
 
-        // Función para manejar el callback después de Discord (si regresa con parámetros)
+        // Función para manejar el callback después de Discord
         function verificarCallback() {
             const urlParams = new URLSearchParams(window.location.search);
             const error = urlParams.get('error');
