@@ -333,8 +333,7 @@
                 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Clave de Supabase</label>
-                    <input type="password" id="config-key" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg">
-                    <p class="text-xs text-gray-500 mt-2">Se muestra oculta por seguridad</p>
+                    <input type="password" id="config-key" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg" placeholder="(Deja en blanco para mantener la actual)">
                 </div>
             </div>
             
@@ -351,7 +350,7 @@
 
     <script>
         // ============ VARIABLES GLOBALES ============
-        let supabase = null;  // <-- SOLO ESTA LÍNEA!
+        let supabase = null;
         let currentUser = null;
         let equipos = [];
         let jugadores = [];
@@ -387,15 +386,15 @@
         });
 
         async function iniciarLoginDiscord() {
-    // URL de tu backend EN VERCEL
-    const BACKEND_URL = 'https://betplay-backend-2lzr77yzz-jareds-projects-02cda184.vercel.app';
-    
-    console.log('🎮 Iniciando login con Discord...');
-    console.log('🔗 URL:', BACKEND_URL + '/auth/discord');
-    
-    // Redirigir al backend
-    window.location.href = BACKEND_URL + '/auth/discord';
-}
+            // URL de tu backend EN VERCEL
+            const BACKEND_URL = 'https://betplay-backend-2lzr77yzz-jareds-projects-02cda184.vercel.app';
+            
+            console.log('🎮 Iniciando login con Discord...');
+            console.log('🔗 URL:', BACKEND_URL + '/auth/discord');
+            
+            // Redirigir al backend
+            window.location.href = BACKEND_URL + '/auth/discord';
+        }
 
         // Función para manejar el callback después de Discord
         function verificarCallback() {
@@ -428,14 +427,14 @@
             
             showStatus('config-status', '🔄 Verificando conexión...', 'blue');
             
-            // Crear cliente temporal para verificar
+            // Crear cliente temporal para verificar (NO sobrescribir el global)
             const tempSupabase = window.supabase.createClient(url, key);
             
             // Intentar una consulta simple
             setTimeout(async () => {
                 try {
                     const { data, error } = await tempSupabase
-                        .from('liga_data')
+                        .from('equipos')
                         .select('*')
                         .limit(1);
                     
@@ -1074,7 +1073,11 @@
         function mostrarConfig() {
             document.getElementById('config-modal').classList.remove('hidden');
             document.getElementById('config-url').value = localStorage.getItem('supabase_url') || '';
-            document.getElementById('config-key').value = ''; // Por seguridad no mostramos la clave
+            
+            // Verificar si hay clave guardada
+            const hasKey = localStorage.getItem('supabase_key');
+            document.getElementById('config-key').placeholder = hasKey ? 
+                '(Clave ya guardada - deja en blanco para mantener)' : 'Ingresa la clave';
         }
 
         function ocultarConfig() {
